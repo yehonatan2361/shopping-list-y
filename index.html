@@ -22,8 +22,12 @@
     --leaf-tint:#E6EEDF;
     --citrus:#F2C230;
     --line:#D9DED4;
+    --field-line:#7C8676;
+    --dim:#5F6B62;
+    --danger:#A33A2B;
   }
   html,body{background:var(--field);color:var(--ink);}
+  html{scroll-padding-top:calc(var(--header-height,132px) + 10px);scroll-padding-bottom:88px;}
   body{font-family:'Assistant',system-ui,'Segoe UI',Arial,sans-serif;-webkit-tap-highlight-color:transparent;}
   h1,h2,.display{font-family:'Secular One','Assistant',system-ui,sans-serif;font-weight:400;letter-spacing:0;}
   .num{font-family:'IBM Plex Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums;}
@@ -42,58 +46,99 @@
   .zig-top{transform:scaleY(-1);}
   .dash{border-bottom:1px dashed var(--line);}
   .done .name{text-decoration:line-through;text-decoration-thickness:2px;}
+  .shop-qty{color:var(--ink-soft);}
+  .done .name,.done .shop-qty,.done .shop-price{color:var(--dim);}
   input[type=number]{-moz-appearance:textfield;}
   input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0;}
   ::-webkit-scrollbar{width:8px;height:8px}
   ::-webkit-scrollbar-thumb{background:#C8CFC2;border-radius:8px}
-  .chip-scroll{-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scrollbar-width:none;}
+  .chip-scroll{-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scrollbar-width:none;padding:7px;margin:5px -7px -3px;scroll-padding-inline:7px;}
   .chip-scroll::-webkit-scrollbar{display:none;}
-  :focus-visible{outline:3px solid var(--citrus);outline-offset:2px;border-radius:8px;}
+  :focus-visible{outline:3px solid var(--ink)!important;outline-offset:3px!important;box-shadow:0 0 0 3px var(--citrus)!important;border-radius:8px;}
   @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
    #brandTitle{-webkit-user-select:none;user-select:none;touch-action:manipulation;}
-   #creditLink{display:inline-block;padding:12px 8px;font-size:16px;line-height:20px;font-weight:800;color:var(--ink);text-underline-offset:4px;text-decoration-color:var(--citrus);text-decoration-thickness:3px;}
-   #creditLink:hover,#creditLink:focus-visible{text-decoration-line:underline;}
-   #signatureLink{position:relative;display:flex;align-items:center;justify-content:center;width:min(92vw, 640px, calc(85vh * 16 / 9));aspect-ratio:16/9;overflow:hidden;border-radius:8px;background:var(--ink);color:#fff;}
+   #creditLink,#accessibilityLink{display:inline-flex;flex-wrap:wrap;align-items:center;justify-content:center;column-gap:6px;min-height:44px;padding:12px 8px;font-size:1rem;line-height:1.25rem;font-weight:800;color:var(--ink);}
+   #creditLink bdi,#accessibilityLink{text-decoration-line:underline;text-underline-offset:4px;text-decoration-color:var(--citrus);text-decoration-thickness:3px;}
+   .new-tab{font-size:.75rem;font-weight:600;color:var(--ink-soft);}
+   #signatureModal{flex-direction:column;justify-content:safe center;gap:16px;padding:16px;overflow-y:auto;}
+   #signatureLink{position:relative;display:flex;flex-shrink:0;align-items:center;justify-content:center;width:min(92vw, 640px, calc((100vh - 120px) * 16 / 9));width:min(92vw, 640px, calc((100dvh - 120px) * 16 / 9));aspect-ratio:16/9;overflow:hidden;border-radius:8px;background:var(--ink);color:#fff;}
    #signatureImage{position:absolute;inset:0;width:100%;height:100%;opacity:0;}
    #signatureFallback{display:none;font-size:28px;font-weight:800;}
    #signatureLink[data-state="ready"] #signatureImage{opacity:1;}
    #signatureLink[data-state="ready"] #signatureLoading,#signatureLink[data-state="error"] #signatureLoading,#signatureLink[data-state="error"] #signatureImage{display:none;}
    #signatureLink[data-state="error"] #signatureFallback{display:block;}
+   #signatureStill{display:none;position:absolute;inset:0;width:100%;height:100%;}
+   #signatureLink[data-state="ready"][data-paused="true"] #signatureStill{display:block;}
+   #signatureLink[data-paused="true"] #signatureImage{opacity:0;}
+   #signatureLink[data-state="error"] ~ .signature-actions #signaturePause{display:none;}
+   .signature-btn{min-height:44px;padding:12px 20px;border-radius:12px;background:#fff;color:var(--ink);font-size:.875rem;line-height:1.25rem;font-weight:700;}
+   body input::placeholder{color:var(--dim);opacity:1;}
+   input[aria-invalid="true"]{border-width:2px;border-color:var(--danger)!important;}
+   .field-error{margin-top:6px;font-size:.875rem;line-height:1.25rem;font-weight:700;color:var(--danger);}
+   .tick{font-weight:800;margin-inline-end:4px;}
+   .skip-link{position:fixed;top:8px;inset-inline-start:8px;z-index:80;padding:12px 16px;border-radius:12px;background:#fff;color:var(--ink);font-weight:800;transform:translateY(-200%);}
+   .skip-link:focus{transform:none;}
+   .sheet{max-height:100vh;max-height:100dvh;overflow-y:auto;}
+   .cat-item span,.cat-item-row span,.cart-edit span,.shop-row .name{overflow-wrap:anywhere;}
+   .cat-item,.cat-item-row{flex-wrap:wrap;}
+   .cat-item .num,.cat-item-row .num{white-space:nowrap;}
+   #conflictList{min-height:9rem;}
+   .statement{font-size:.9375rem;line-height:1.65;overflow-wrap:anywhere;}
+   .statement h2{font-size:1.375rem;line-height:1.35;}
+   .statement h3{margin-top:20px;font-size:1.0625rem;line-height:1.4;}
+   .statement p{margin-top:8px;}
+   .statement ul{margin-top:8px;padding-inline-start:20px;list-style:disc;}
+   .statement li{margin-top:4px;}
+   .statement a{display:inline-block;min-height:24px;color:var(--leaf-dark);font-weight:700;text-decoration:underline;overflow-wrap:anywhere;}
+   @media (max-height:40em){
+      #mergeModal .sheet{display:block;max-height:100vh;max-height:100dvh;}
+      #conflictList{overflow:visible;}
+   }
+   @media (min-height:501px){
+      header button,header h1{scroll-margin-top:calc(-1 * (var(--header-height,132px) + 10px));}
+   }
+   @media (max-height:500px){
+      header.sticky{position:static;}
+      html{scroll-padding-top:10px;}
+   }
 </style>
 </head>
 <body class="min-h-screen">
 
+<a class="skip-link" href="#mainContent">דילוג לתוכן הראשי</a>
+
 <!-- ===== כותרת + ניווט ===== -->
 <header class="sticky top-0 z-30" style="background:var(--ink)">
   <div class="max-w-3xl mx-auto px-4 pt-4 pb-2">
-    <div class="flex items-baseline justify-between">
-      <h1 id="brandTitle" class="display text-2xl" style="color:#FFF">מַסְלוּל</h1>
+    <div class="flex items-baseline justify-between gap-2">
+      <h1 id="brandTitle" class="display text-2xl" style="color:#FFF" tabindex="-1">מַסְלוּל</h1>
       <p class="text-xs" style="color:#9FB3A3">הרשימה מסודרת לפי סדר המעברים בסופר</p>
     </div>
-    <nav class="mt-3 flex gap-1 p-1 rounded-2xl" style="background:#22352A" role="tablist">
-      <button data-view="catalog" class="tab flex-1 rounded-xl py-2 text-sm font-bold chip" role="tab">מוצרים</button>
-      <button data-view="cart" class="tab flex-1 rounded-xl py-2 text-sm font-bold chip" role="tab">
+    <nav class="mt-3 flex gap-1 p-1 rounded-2xl" style="background:#22352A" aria-label="לשוניות">
+      <button type="button" data-view="catalog" class="tab flex-1 rounded-xl py-2 text-sm font-bold chip">מוצרים</button>
+      <button type="button" data-view="cart" class="tab flex-1 rounded-xl py-2 text-sm font-bold chip">
         העגלה שלי <span id="cartBadge" class="num text-xs"></span>
       </button>
-      <button data-view="shop" class="tab flex-1 rounded-xl py-2 text-sm font-bold chip" role="tab">מצב קניות</button>
+      <button type="button" data-view="shop" class="tab flex-1 rounded-xl py-2 text-sm font-bold chip">מצב קניות</button>
     </nav>
   </div>
 </header>
 
-<main class="max-w-3xl mx-auto px-4 pb-32 pt-4">
+<main id="mainContent" class="max-w-3xl mx-auto px-4 pt-4" tabindex="-1">
 
   <!-- ===== מוצרים ===== -->
   <section id="view-catalog">
-    <div class="flex gap-2">
-      <label class="block relative flex-1">
+    <h2 id="catalogTitle" class="sr-only" tabindex="-1">מוצרים</h2>
+    <div class="flex flex-wrap gap-2">
+      <label class="block relative flex-[1_1_10rem] min-w-0">
         <span class="sr-only">חיפוש מוצר</span>
         <input id="search" type="search" placeholder="חיפוש מוצר…" autocomplete="off"
-          class="w-full rounded-2xl border px-4 py-3 text-base bg-white" style="border-color:var(--line)">
+          class="w-full rounded-2xl border px-4 py-3 text-base bg-white" style="border-color:var(--field-line)">
       </label>
-      <button id="addItemBtn" class="shrink-0 rounded-2xl px-4 text-sm font-bold chip" style="background:var(--leaf);color:#fff">+ מוצר</button>
+      <button id="addItemBtn" class="shrink-0 rounded-2xl px-4 py-3 text-sm font-bold chip" style="background:var(--leaf);color:#fff" aria-label="הוספת מוצר"><span aria-hidden="true">+</span> מוצר</button>
     </div>
 
-    <div id="categoryChips" class="chip-scroll mt-3 flex gap-1.5 overflow-x-auto pb-1"></div>
+    <div id="categoryChips" class="chip-scroll flex gap-1.5 overflow-x-auto" role="group" aria-label="קטגוריות"></div>
 
     <p class="mt-2 text-xs" style="color:var(--ink-soft)">המוצרים מוצגים לפי קטגוריות, בסדר ההליכה בחנות. לחצו על קטגוריה כדי לסנן ולסדר מחדש.</p>
 
@@ -107,16 +152,16 @@
 
   <!-- ===== העגלה ===== -->
   <section id="view-cart" class="hidden">
-    <div class="flex items-center justify-between">
-      <h2 class="display text-xl">העגלה שלי</h2>
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <h2 id="cartTitle" class="display text-xl" tabindex="-1">העגלה שלי</h2>
       <button id="clearCart" class="text-sm font-bold chip px-3 py-1.5 rounded-xl" style="color:#A33A2B;background:#FBEAE7">רוקנו את העגלה</button>
     </div>
     <p class="mt-1 text-xs" style="color:var(--ink-soft)">לפי סדר ההוספה. בלשונית «מצב קניות» זה מסתדר לפי המעברים.</p>
-    <div id="cartList" class="mt-4 space-y-2"></div>
-    <div id="cartTotal" class="hidden mt-3 rounded-2xl p-4 flex items-baseline justify-between gap-3" style="background:var(--ink);color:#fff">
-      <div>
+    <div id="cartList" class="mt-4 space-y-2" role="list" aria-label="מוצרים בעגלה"></div>
+    <div id="cartTotal" class="hidden mt-3 rounded-2xl p-4 flex flex-wrap items-baseline justify-between gap-3" style="background:var(--ink);color:#fff">
+      <div class="flex-[1_1_9rem] min-w-0">
         <p class="display text-base">סה״כ משוער בקופה</p>
-        <p id="cartTotalNote" class="text-[11px] mt-0.5" style="color:#9FB3A3"></p>
+        <p id="cartTotalNote" class="text-[0.6875rem] mt-0.5" style="color:#9FB3A3"></p>
       </div>
       <span id="cartTotalValue" class="num text-2xl font-semibold"></span>
     </div>
@@ -139,31 +184,32 @@
 
   <!-- ===== מצב קניות ===== -->
   <section id="view-shop" class="hidden">
-    <div class="flex items-center justify-between">
-      <h2 class="display text-xl">מצב קניות</h2>
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <h2 id="shopTitle" class="display text-xl" tabindex="-1">מצב קניות</h2>
       <button id="resetChecks" class="text-sm font-bold chip px-3 py-1.5 rounded-xl bg-white border" style="border-color:var(--line)">איפוס סימונים</button>
     </div>
 
     <div class="mt-3 flex items-center gap-3">
-      <div class="flex-1 h-2 rounded-full overflow-hidden" style="background:var(--line)">
+      <div id="progressTrack" class="flex-1 h-2 rounded-full overflow-hidden" style="background:var(--line)" role="progressbar" aria-label="התקדמות בקניות" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0">
         <div id="progressBar" class="h-full rounded-full" style="width:0%;background:var(--leaf);transition:width .25s ease"></div>
       </div>
-      <span id="progressText" class="num text-sm" style="color:var(--ink-soft)">0/0</span>
+      <span id="progressText" class="num text-sm" style="color:var(--ink-soft)" aria-hidden="true">0/0</span>
+      <span id="progressSummary" class="sr-only"></span>
     </div>
 
     <div class="mt-4">
       <div class="zig zig-top"></div>
-      <div id="tape" class="px-4 py-2" style="background:var(--card)"></div>
+      <div id="tape" class="px-4 py-2" style="background:var(--card)" role="group" aria-labelledby="shopTitle"></div>
       <div id="tapeTotal" class="hidden px-4 pb-3" style="background:var(--card)">
-        <div class="pt-3 flex items-baseline justify-between" style="border-top:2px solid var(--ink)">
+        <div class="pt-3 flex flex-wrap items-baseline justify-between gap-x-2" style="border-top:2px solid var(--ink)">
           <span class="display text-lg">סה״כ</span>
           <span id="tapeTotalValue" class="num text-xl font-semibold"></span>
         </div>
-        <div class="mt-1 flex items-baseline justify-between text-sm" style="color:var(--leaf-dark)">
+        <div class="mt-1 flex flex-wrap items-baseline justify-between gap-x-2 text-sm" style="color:var(--leaf-dark)">
           <span>כבר בעגלה</span>
           <span id="tapeCollectedValue" class="num"></span>
         </div>
-        <p id="tapeTotalNote" class="mt-2 text-[11px]" style="color:var(--ink-soft)"></p>
+        <p id="tapeTotalNote" class="mt-2 text-[0.6875rem]" style="color:var(--ink-soft)"></p>
       </div>
       <div class="zig"></div>
     </div>
@@ -173,41 +219,79 @@
     </p>
   </section>
 
-   <p class="mt-10 text-center text-xs" style="color:var(--ink-soft)">
-      האתר נבנה ע״י
-      <a id="creditLink" href="https://yehonatan-developer.vercel.app/#/services" target="_blank" rel="noopener noreferrer" dir="ltr">NEXA .STUDIO</a>
-   </p>
+  <section id="view-accessibility" class="hidden" aria-labelledby="accessibilityTitle">
+    <button id="accessibilityBack" type="button" class="chip mb-4 rounded-xl px-3 py-1.5 text-sm font-bold bg-white border" style="border-color:var(--line)">חזרה לרשימה</button>
+    <div class="statement">
+      <h2 id="accessibilityTitle" class="display" tabindex="-1">הצהרת נגישות</h2>
+      <p>מַסְלוּל היא אפליקציית רשימת קניות שפועלת בדפדפן. המטרה היא שכל אדם יוכל להשתמש בה, גם בעזרת מקלדת בלבד, הגדלת תצוגה או קורא מסך.</p>
+      <h3 class="display">התקן שהנחה את ההתאמות</h3>
+      <p>הנחיות <bdi dir="ltr">WCAG 2.2</bdi> ברמה <bdi dir="ltr">AA</bdi> ות״י 5568 חלק 1 (מהדורת ספטמבר 2023) שימשו קו מנחה להתאמות.</p>
+      <p>לא הושלמה בדיקת נגישות מלאה של הגרסה הזאת, ולכן אין כאן הצהרה שהאפליקציה עומדת בדרישות התקן.</p>
+      <h3 class="display">מה הותאם</h3>
+      <ul>
+        <li>אפשר להפעיל את האפליקציה מהמקלדת, וסימון ברור מראה איפה נמצאים.</li>
+        <li>אחרי עדכון, מחיקה או סימון של מוצר, מיקוד המקלדת נשאר ברשימה.</li>
+        <li>לכפתורים ולשדות הוגדרו שמות לקוראי מסך, כולל שם המוצר.</li>
+        <li>במצב קניות, מצב הסימון של כל מוצר מוגדר כך שקורא מסך יוכל להקריא אותו.</li>
+        <li>הודעות, סכומים והתקדמות מוגדרים כך שקורא מסך יוכל להקריא אותם כשהם משתנים.</li>
+        <li>כשמחיר או שם מוצר לא תקינים, הודעת שגיאה מופיעה ליד השדה ומסבירה איך לתקן.</li>
+        <li>הניגודיות של טקסטים, מסגרות וסימון המיקוד הוגברה.</li>
+        <li>החלונות והרשימות הותאמו להגדלת תצוגה של עד 400%.</li>
+        <li>כשמוגדרת במכשיר הפחתת תנועה, אנימציות לא מופעלות מעצמן.</li>
+      </ul>
+      <h3 class="display">איך זה נבדק</h3>
+      <p>הגרסה נבדקה במחשב, בדפדפן <bdi dir="ltr">Chrome</bdi>, בבדיקות אוטומטיות של הפעלה במקלדת, ניגודיות, הגדלת תצוגה והגדרות לקוראי מסך. אחרי הבדיקות נעשו תיקונים קטנים, והם נבדקו רק בקצרה.</p>
+      <h3 class="display">מגבלות ידועות</h3>
+      <p>האפליקציה לא נבדקה עם קורא מסך אמיתי, בטלפונים אמיתיים או בדפדפנים <bdi dir="ltr">Firefox</bdi> ו-<bdi dir="ltr">Safari</bdi>, וייתכן שיש שם בעיות שעוד לא ידועות.</p>
+      <p>שגיאות בקובץ ייבוא מוצגות בהודעה קצרה שנעלמת אחרי כמה שניות.</p>
+      <p>האתר של <bdi dir="ltr">NEXA .STUDIO</bdi>, שאליו מוביל הקישור בתחתית המסך, הוא אתר נפרד וההצהרה הזאת לא חלה עליו.</p>
+      <h3 class="display">נתקלתם בבעיית נגישות?</h3>
+      <p>אפשר לפנות כדי לדווח על בעיה או לבקש התאמה. כדאי לציין באיזה מסך זה קרה, מה ניסיתם לעשות, ובאיזה מכשיר ודפדפן השתמשתם.</p>
+      <p>שם: יהונתן בלוי</p>
+      <p>אימייל: <a href="mailto:yehonatanb.work@gmail.com" dir="ltr">yehonatanb.work@gmail.com</a></p>
+      <p>ההצהרה עודכנה ב-22 בדצמבר 2026.</p>
+    </div>
+  </section>
 </main>
 
+<footer class="max-w-3xl mx-auto px-4 mt-10 pb-24 flex flex-wrap items-center justify-center gap-x-5 text-xs" style="color:var(--ink-soft)">
+   <p class="flex flex-wrap items-center justify-center gap-x-1">
+      האתר נבנה ע״י
+      <a id="creditLink" href="https://yehonatan-developer.vercel.app/#/services" target="_blank" rel="noopener noreferrer"><bdi dir="ltr">NEXA .STUDIO</bdi><span class="new-tab">(נפתח בלשונית חדשה)</span></a>
+   </p>
+   <p><a id="accessibilityLink" href="#accessibility">הצהרת נגישות</a></p>
+</footer>
+
 <!-- ===== מודאל כמות ===== -->
-<div id="qtyModal" class="hidden fixed inset-0 z-50 items-end sm:items-center justify-center" style="background:rgba(22,36,27,.55)">
+<div id="qtyModal" class="hidden fixed inset-0 z-50 items-end sm:items-center justify-center" style="background:rgba(22,36,27,.55)" role="dialog" aria-modal="true" aria-labelledby="qtyTitle" tabindex="-1">
   <div class="sheet w-full sm:max-w-sm rounded-t-3xl sm:rounded-3xl p-5" style="background:var(--card)">
-    <h3 id="qtyTitle" class="display text-xl"></h3>
+    <h2 id="qtyTitle" class="display text-xl"></h2>
     <p class="mt-1 text-xs" style="color:var(--ink-soft)">כמה לוקחים?</p>
 
-    <div class="mt-4 flex items-center justify-center gap-4">
-      <button id="qtyMinus" class="w-12 h-12 rounded-2xl text-2xl font-bold chip" style="background:var(--field)">−</button>
-      <input id="qtyInput" type="number" min="1" max="999" step="1" value="1"
-        class="num w-24 text-center text-3xl py-2 rounded-2xl border" style="border-color:var(--line)">
-      <button id="qtyPlus" class="w-12 h-12 rounded-2xl text-2xl font-bold chip" style="background:var(--field)">+</button>
+    <div class="mt-4 flex flex-wrap items-center justify-center gap-4">
+      <button id="qtyMinus" class="w-12 h-12 rounded-2xl text-2xl font-bold chip" style="background:var(--field)" aria-label="הפחתת כמות">−</button>
+      <input id="qtyInput" type="number" min="1" max="999" step="1" value="1" aria-label="כמות"
+        class="num w-24 text-center text-3xl py-2 rounded-2xl border" style="border-color:var(--field-line)">
+      <button id="qtyPlus" class="w-12 h-12 rounded-2xl text-2xl font-bold chip" style="background:var(--field)" aria-label="הגדלת כמות">+</button>
     </div>
     <p id="qtyUnitHint" class="hidden mt-2 text-center text-xs" style="color:var(--ink-soft)">מוצר שנמכר במשקל: הכמות נספרת בק״ג לצורך החישוב</p>
 
-    <div class="mt-3 flex justify-center gap-2">
-      <button class="qty-quick chip rounded-xl px-3 py-1.5 num text-sm border bg-white" data-q="1" style="border-color:var(--line)">1</button>
-      <button class="qty-quick chip rounded-xl px-3 py-1.5 num text-sm border bg-white" data-q="2" style="border-color:var(--line)">2</button>
-      <button class="qty-quick chip rounded-xl px-3 py-1.5 num text-sm border bg-white" data-q="3" style="border-color:var(--line)">3</button>
-      <button class="qty-quick chip rounded-xl px-3 py-1.5 num text-sm border bg-white" data-q="6" style="border-color:var(--line)">6</button>
+    <div class="mt-3 flex flex-wrap justify-center gap-2" role="group" aria-label="כמות מהירה">
+      <button class="qty-quick chip rounded-xl px-3 py-1.5 num text-sm border bg-white" data-q="1" style="border-color:var(--line)" aria-label="כמות 1">1</button>
+      <button class="qty-quick chip rounded-xl px-3 py-1.5 num text-sm border bg-white" data-q="2" style="border-color:var(--line)" aria-label="כמות 2">2</button>
+      <button class="qty-quick chip rounded-xl px-3 py-1.5 num text-sm border bg-white" data-q="3" style="border-color:var(--line)" aria-label="כמות 3">3</button>
+      <button class="qty-quick chip rounded-xl px-3 py-1.5 num text-sm border bg-white" data-q="6" style="border-color:var(--line)" aria-label="כמות 6">6</button>
     </div>
 
     <label class="block mt-5">
       <span class="text-xs font-bold" style="color:var(--ink-soft)">מחיר <span id="qtyPriceUnit">ליח׳</span> (₪)</span>
       <input id="qtyPrice" type="text" inputmode="decimal" placeholder="לא ידוע" autocomplete="off"
-        class="num mt-1 w-full rounded-2xl border px-4 py-2.5 text-base bg-white" style="border-color:var(--line)">
+        class="num mt-1 w-full rounded-2xl border px-4 py-2.5 text-base bg-white" style="border-color:var(--field-line)">
     </label>
+    <p id="qtyPriceError" class="field-error hidden"></p>
     <div class="mt-1.5 flex items-start justify-between gap-2">
-      <p id="qtyPriceSource" class="text-[11px] leading-snug" style="color:var(--ink-soft)"></p>
-      <button id="qtyPriceReset" type="button" class="hidden shrink-0 text-[11px] font-bold underline" style="color:var(--leaf-dark)">חזרה למחיר החנות</button>
+      <p id="qtyPriceSource" class="text-[0.6875rem] leading-snug" style="color:var(--ink-soft)"></p>
+      <button id="qtyPriceReset" type="button" class="hidden shrink-0 min-h-6 text-[0.6875rem] font-bold underline" style="color:var(--leaf-dark)">חזרה למחיר החנות</button>
     </div>
 
     <div class="mt-5 flex gap-2">
@@ -218,20 +302,21 @@
 </div>
 
 <!-- ===== מודאל מוצר חדש ===== -->
-<div id="addItemModal" class="hidden fixed inset-0 z-50 items-end sm:items-center justify-center" style="background:rgba(22,36,27,.55)">
+<div id="addItemModal" class="hidden fixed inset-0 z-50 items-end sm:items-center justify-center" style="background:rgba(22,36,27,.55)" role="dialog" aria-modal="true" aria-labelledby="addItemTitle" tabindex="-1">
   <div class="sheet w-full sm:max-w-sm rounded-t-3xl sm:rounded-3xl p-5" style="background:var(--card)">
-    <h3 class="display text-xl">מוצר חדש</h3>
+    <h2 id="addItemTitle" class="display text-xl">מוצר חדש</h2>
     <p class="mt-1 text-xs" style="color:var(--ink-soft)">הוסיפו פריט שלא ברשימה, ובחרו לאיזו קטגוריה הוא שייך.</p>
 
     <label class="block mt-4">
       <span class="text-xs font-bold" style="color:var(--ink-soft)">שם המוצר</span>
       <input id="newItemName" type="text" placeholder="למשל: קמח כוסמין" autocomplete="off"
-        class="mt-1 w-full rounded-2xl border px-4 py-3 text-base bg-white" style="border-color:var(--line)">
+        class="mt-1 w-full rounded-2xl border px-4 py-3 text-base bg-white" style="border-color:var(--field-line)">
     </label>
+    <p id="newItemNameError" class="field-error hidden"></p>
 
     <div class="mt-3">
       <span class="text-xs font-bold" style="color:var(--ink-soft)">קטגוריה</span>
-      <div id="newItemCategoryPicker" class="chip-scroll mt-1.5 flex gap-1.5 overflow-x-auto pb-1"></div>
+      <div id="newItemCategoryPicker" class="chip-scroll flex gap-1.5 overflow-x-auto" role="group" aria-label="קטגוריה למוצר החדש"></div>
     </div>
 
     <div class="mt-5 flex gap-2">
@@ -242,13 +327,13 @@
 </div>
 
 <!-- ===== מודאל התנגשויות בייבוא ===== -->
-<div id="mergeModal" class="hidden fixed inset-0 z-50 items-end sm:items-center justify-center" style="background:rgba(22,36,27,.55)">
+<div id="mergeModal" class="hidden fixed inset-0 z-50 items-end sm:items-center justify-center" style="background:rgba(22,36,27,.55)" role="dialog" aria-modal="true" aria-labelledby="mergeTitle" aria-describedby="mergeSummary" tabindex="-1">
   <div class="sheet w-full sm:max-w-lg max-h-[88vh] flex flex-col rounded-t-3xl sm:rounded-3xl" style="background:var(--card)">
     <div class="p-5 pb-3 border-b" style="border-color:var(--line)">
-      <h3 class="display text-xl">מיזוג רשימות</h3>
+      <h2 id="mergeTitle" class="display text-xl">מיזוג רשימות</h2>
       <p id="mergeSummary" class="mt-1 text-xs" style="color:var(--ink-soft)"></p>
-      <div class="mt-3 flex flex-wrap gap-2">
-        <span class="text-xs self-center" style="color:var(--ink-soft)">החלה על הכול:</span>
+      <div class="mt-3 flex flex-wrap gap-2" role="group" aria-labelledby="applyAllLabel">
+        <span id="applyAllLabel" class="text-xs self-center" style="color:var(--ink-soft)">החלה על הכול:</span>
         <button class="all-btn chip rounded-lg px-2.5 py-1 text-xs font-bold border bg-white" data-all="keep" style="border-color:var(--line)">הכמות שלי</button>
         <button class="all-btn chip rounded-lg px-2.5 py-1 text-xs font-bold border bg-white" data-all="incoming" style="border-color:var(--line)">מהקובץ</button>
         <button class="all-btn chip rounded-lg px-2.5 py-1 text-xs font-bold border bg-white" data-all="sum" style="border-color:var(--line)">חיבור</button>
@@ -263,17 +348,25 @@
 </div>
 
 <!-- ===== הודעה צפה ===== -->
-<div id="toast" class="hidden fixed inset-x-0 bottom-6 z-[60] flex justify-center px-4">
+<div id="toast" class="hidden fixed inset-x-0 bottom-6 z-[60] flex justify-center px-4" aria-hidden="true">
   <div id="toastBox" class="fade rounded-2xl px-4 py-3 text-sm font-bold shadow-lg max-w-md text-center" style="background:var(--ink);color:#fff"></div>
 </div>
 
-<div id="signatureModal" class="hidden fixed inset-0 z-[70] items-center justify-center" role="dialog" aria-modal="true" aria-label="חתימה דיגיטלית של NEXA .STUDIO" style="background:rgba(0,0,0,.85)">
-   <a id="signatureLink" href="https://yehonatan-developer.vercel.app/#/services" target="_blank" rel="noopener noreferrer" data-state="loading">
-      <img id="signatureImage" alt="NEXA .STUDIO, מעבר לאתר הסטודיו">
+<div id="signatureModal" class="hidden fixed inset-0 z-[70] items-center justify-center" role="dialog" aria-modal="true" aria-label="חתימה דיגיטלית של NEXA .STUDIO" style="background:rgba(0,0,0,.85)" tabindex="-1">
+   <a id="signatureLink" href="https://yehonatan-developer.vercel.app/#/services" target="_blank" rel="noopener noreferrer" data-state="loading" data-paused="false">
+      <img id="signatureImage" alt="NEXA .STUDIO, מעבר לאתר הסטודיו (נפתח בלשונית חדשה)">
+      <canvas id="signatureStill" aria-hidden="true"></canvas>
       <span id="signatureLoading" aria-hidden="true">טוען…</span>
-      <span id="signatureFallback" dir="ltr">NEXA .STUDIO</span>
+      <span id="signatureFallback"><bdi dir="ltr">NEXA .STUDIO</bdi><span class="sr-only"> (נפתח בלשונית חדשה)</span></span>
    </a>
+   <div class="signature-actions flex flex-wrap justify-center gap-2">
+      <button id="signaturePause" type="button" class="signature-btn">עצירת האנימציה</button>
+      <button id="signatureClose" type="button" class="signature-btn">סגירה</button>
+   </div>
 </div>
+
+<div id="statusRegion" class="sr-only" role="status"></div>
+<div id="alertRegion" class="sr-only" role="alert"></div>
 
 <script>
 /* =========================================================
@@ -711,6 +804,8 @@ const parsePrice = raw => {
   const n = parseFloat(String(raw).replace(',', '.'));
   return Number.isFinite(n) && n >= 0 && n < 100000 ? Math.round(n * 100) / 100 : null;
 };
+const priceInputPattern = /^(\d+(\.\d*)?|\.\d+|\d+,\d{1,2})$/;
+const parsePriceInput = raw => priceInputPattern.test(raw) ? parsePrice(raw) : null;
 
 function cartSummary(ids){
   const priced = ids.filter(id => priceOf(id) !== null);
@@ -740,38 +835,187 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 let toastTimer;
-function toast(msg){
+function toast(msg, spokenMessage = msg){
   const box = $('#toastBox');
   box.textContent = msg;
   $('#toast').classList.remove('hidden');
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => $('#toast').classList.add('hidden'), 2600);
+  announce(spokenMessage);
 }
 
-function openModal(el){ el.classList.remove('hidden'); el.classList.add('flex'); }
-function closeModal(el){ el.classList.add('hidden'); el.classList.remove('flex'); }
+function announce(message, region = $('#statusRegion')){
+   region.textContent = '';
+   clearTimeout(region.announceTimer);
+   region.announceTimer = setTimeout(() => { region.textContent = message; }, 100);
+}
+
+function showFieldError(field, errorText, message){
+   errorText.textContent = message;
+   errorText.classList.remove('hidden');
+   field.setAttribute('aria-invalid', 'true');
+   field.setAttribute('aria-describedby', errorText.id);
+   field.focus();
+   announce(message, $('#alertRegion'));
+}
+
+function clearFieldError(field, errorText){
+   if (!field.hasAttribute('aria-invalid')) return;
+   errorText.textContent = '';
+   errorText.classList.add('hidden');
+   field.removeAttribute('aria-invalid');
+   field.removeAttribute('aria-describedby');
+   clearTimeout($('#alertRegion').announceTimer);
+   $('#alertRegion').textContent = '';
+}
+
+const focusKeyClasses = ['cat-chip','cat-header','back-all-btn','ord-up','ord-down','cat-item','cat-item-row','cat-item-del','cart-edit','cart-inc','cart-dec','cart-del','shop-row','new-item-cat','cf','all-btn'];
+const focusKeyAttributes = ['data-id','data-cat','data-i','data-c','data-all'];
+
+function controlSelectorOf(element){
+   if (element.id) return `#${element.id}`;
+   const controlClass = focusKeyClasses.find(name => element.classList.contains(name));
+   if (!controlClass) return null;
+   const attributeSelectors = focusKeyAttributes
+      .filter(name => element.hasAttribute(name))
+      .map(name => `[${name}="${element.getAttribute(name)}"]`);
+   return `.${controlClass}${attributeSelectors.join('')}`;
+}
+
+function focusElement(element){
+   element.focus({preventScroll:true});
+   if (!element.closest('header')) element.scrollIntoView({block:'nearest', inline:'nearest'});
+}
+
+function renderKeepingFocus(container, render){
+   const focusedControl = container.contains(document.activeElement) ? document.activeElement : null;
+   render();
+   if (!focusedControl || focusedControl.isConnected) return;
+   const selector = controlSelectorOf(focusedControl);
+   const replacement = selector ? [...container.querySelectorAll(selector)].find(isFocusable) : null;
+   if (replacement) focusElement(replacement);
+}
+
+const modalStack = [];
+const focusableSelector = 'a[href], button:not([disabled]), input:not([disabled])';
+
+const isFocusable = element => !!element && element !== document.body && element.isConnected && !element.disabled && !element.closest('.hidden');
+
+function syncInert(){
+   const topModal = modalStack.at(-1)?.element ?? null;
+   document.querySelectorAll('.skip-link, header, main, footer').forEach(part => { part.inert = topModal !== null; });
+   modalStack.forEach(({element}) => { element.inert = element !== topModal; });
+}
+
+function openModal(el, initialFocus, opener){
+   if (modalStack.some(entry => entry.element === el)) return;
+   modalStack.push({element:el, opener, openerSelector:controlSelectorOf(opener)});
+   el.classList.remove('hidden'); el.classList.add('flex');
+   syncInert();
+   initialFocus.focus();
+}
+
+function closeModal(el, {shouldRestoreFocus = true} = {}){
+   const index = modalStack.findIndex(entry => entry.element === el);
+   if (index === -1) return;
+   const [{opener, openerSelector}] = modalStack.splice(index, 1);
+   el.classList.add('hidden'); el.classList.remove('flex');
+   el.inert = false;
+   syncInert();
+   if (!shouldRestoreFocus) return;
+   const renderedOpener = openerSelector ? $(openerSelector) : null;
+   focusElement([opener, renderedOpener].find(isFocusable) ?? $(`#view-${view} h2`));
+}
+
+function closeAllModals(){
+   [...modalStack].reverse().forEach(({element}) => closeModal(element, {shouldRestoreFocus:false}));
+}
+
+function containFocus(modal, event){
+   const focusable = [...modal.querySelectorAll(focusableSelector)].filter(element => element.getClientRects().length);
+   const first = focusable[0];
+   const last = focusable.at(-1);
+   const isFocusOutside = !focusable.includes(document.activeElement);
+   const isLeaving = event.shiftKey ? document.activeElement === first : document.activeElement === last;
+   if (!isFocusOutside && !isLeaving) return;
+   event.preventDefault();
+   (event.shiftKey ? last : first).focus();
+}
+
+document.addEventListener('focusin', ({target}) => {
+   if (target.tagName === 'MAIN' || !target.matches(':focus-visible') || target.closest('header')) return;
+   target.scrollIntoView({block:'nearest', inline:'nearest'});
+});
+
+$('.skip-link').addEventListener('click', e => {
+   e.preventDefault();
+   window.scrollTo({top:0});
+   $('#mainContent').focus({preventScroll:true});
+});
 
 /* =========================================================
    4. ניווט בין לשוניות
    ========================================================= */
 let view = 'catalog';
+const appTitle = document.title;
+const statementHash = '#accessibility';
+let viewBeforeStatement = 'catalog';
 function setView(v){
   view = v;
-  ['catalog','cart','shop'].forEach(name => {
+  document.title = v === 'accessibility' ? `הצהרת נגישות · ${appTitle}` : appTitle;
+  ['catalog','cart','shop','accessibility'].forEach(name => {
     $('#view-' + name).classList.toggle('hidden', name !== v);
   });
   document.querySelectorAll('.tab').forEach(t => {
     const on = t.dataset.view === v;
     t.style.background = on ? '#FFFFFF' : 'transparent';
     t.style.color = on ? 'var(--ink)' : '#9FB3A3';
-    t.setAttribute('aria-selected', on ? 'true' : 'false');
+    if (on) t.setAttribute('aria-current', 'page');
+    else t.removeAttribute('aria-current');
   });
   if (v === 'cart') renderCart();
   if (v === 'shop') renderShop();
   window.scrollTo({top:0});
 }
-document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => setView(t.dataset.view)));
-document.querySelectorAll('[data-goto]').forEach(b => b.addEventListener('click', () => setView(b.dataset.goto)));
+document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => {
+  if (location.hash === statementHash) history.pushState(null, '', location.pathname + location.search);
+  setView(t.dataset.view);
+}));
+document.querySelectorAll('[data-goto]').forEach(b => b.addEventListener('click', () => {
+  setView(b.dataset.goto);
+  focusElement($(`.tab[data-view="${b.dataset.goto}"]`));
+}));
+
+function openStatement(){
+   if (view !== 'accessibility') viewBeforeStatement = view;
+   closeAllModals();
+   setView('accessibility');
+   focusElement($('#accessibilityTitle'));
+}
+
+function closeStatement({isOpenedFromLink = true} = {}){
+   closeAllModals();
+   setView(viewBeforeStatement);
+   focusElement(isOpenedFromLink ? $('#accessibilityLink') : $(`.tab[data-view="${view}"]`));
+}
+
+$('#accessibilityLink').addEventListener('click', e => {
+   if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+   e.preventDefault();
+   if (location.hash !== statementHash) history.pushState({isOpenedInApp:true}, '', statementHash);
+   openStatement();
+});
+
+$('#accessibilityBack').addEventListener('click', () => {
+   if (history.state?.isOpenedInApp) { history.back(); return; }
+   history.replaceState(null, '', location.pathname + location.search);
+   closeStatement({isOpenedFromLink:false});
+});
+
+window.addEventListener('hashchange', () => {
+   if (location.hash === statementHash) openStatement();
+   else if (view === 'accessibility') closeStatement();
+});
 
 /* =========================================================
    5. רשימת המוצרים — מאורגנת לפי קטגוריות, עם סינון וסידור מחדש
@@ -793,22 +1037,24 @@ function tileHTML(i){
   return `<button class="cat-item chip text-right rounded-2xl px-3 py-3 border bg-white flex items-center justify-between gap-2"
            data-id="${i.id}" style="border-color:${inCart ? 'var(--leaf)' : 'var(--line)'}">
       <span class="text-sm font-semibold leading-tight">${esc(i.name)}</span>
-      ${inCart ? `<span class="num text-xs rounded-lg px-1.5 py-0.5" style="background:var(--leaf-tint);color:var(--leaf-dark)">${inCart}</span>` : ''}
+      ${inCart ? `<span class="num text-xs rounded-lg px-1.5 py-0.5" style="background:var(--leaf-tint);color:var(--leaf-dark)">${inCart}</span><span class="sr-only">בעגלה</span>` : ''}
     </button>`;
 }
 function bindTiles(){
   document.querySelectorAll('.cat-item').forEach(b =>
-    b.addEventListener('click', () => openQty(Number(b.dataset.id)))
+    b.addEventListener('click', () => openQty(Number(b.dataset.id), b))
   );
 }
 
 function categorySectionHTML(cat, items){
   return `
     <div class="cat-section">
-      <button class="cat-header chip w-full flex items-center justify-between" data-cat="${cat.id}">
-        <h3 class="display text-base">${esc(cat.name)}</h3>
-        <span class="text-xs" style="color:var(--ink-soft)">${items.length} מוצרים ›</span>
-      </button>
+      <h3>
+        <button class="cat-header chip w-full flex items-center justify-between" data-cat="${cat.id}">
+          <span class="display text-base">${esc(cat.name)}</span>
+          <span class="text-xs" style="color:var(--ink-soft)">${items.length} מוצרים <span aria-hidden="true">›</span></span>
+        </button>
+      </h3>
       <div class="mt-2 grid grid-cols-2 sm:grid-cols-3 gap-2">
         ${items.map(tileHTML).join('')}
       </div>
@@ -816,7 +1062,7 @@ function categorySectionHTML(cat, items){
 }
 function bindSections(){
   document.querySelectorAll('.cat-header').forEach(h =>
-    h.addEventListener('click', () => { categoryFilter = Number(h.dataset.cat); renderCatalog(); })
+    h.addEventListener('click', () => { categoryFilter = Number(h.dataset.cat); renderCatalog(); focusElement($('#categoryListTitle')); })
   );
   bindTiles();
 }
@@ -825,32 +1071,37 @@ function categoryListHTML(cat, items){
   return `
     <div class="cat-section">
       <div class="flex items-center justify-between gap-2">
-        <h3 class="display text-lg">${esc(cat.name)}</h3>
+        <h3 id="categoryListTitle" class="display text-lg" tabindex="-1">${esc(cat.name)}</h3>
         <button class="back-all-btn chip rounded-xl px-3 py-1.5 text-xs font-bold border bg-white shrink-0" style="border-color:var(--line)">כל הקטגוריות</button>
       </div>
       <p class="mt-1 text-xs" style="color:var(--ink-soft)">לחצו על החצים כדי לשנות את סדר ההליכה בחנות.</p>
-      <div class="mt-3 space-y-2">
+      <div class="mt-3 space-y-2" role="list" aria-label="סדר ההליכה, ${esc(cat.name)}">
         ${items.map((it, idx) => `
-          <div class="rounded-2xl bg-white border p-2 flex items-center gap-2" style="border-color:${cart[it.id] ? 'var(--leaf)' : 'var(--line)'}">
+          <div role="listitem" class="rounded-2xl bg-white border p-2 flex items-center gap-2" style="border-color:${cart[it.id] ? 'var(--leaf)' : 'var(--line)'}">
             <div class="flex flex-col gap-0.5">
-              <button class="ord-up chip w-7 h-7 rounded-lg text-sm bg-white border" data-id="${it.id}" style="border-color:var(--line)${idx===0 ? ';opacity:.3' : ''}" ${idx===0 ? 'disabled' : ''} aria-label="הזזה למעלה">▲</button>
-              <button class="ord-down chip w-7 h-7 rounded-lg text-sm bg-white border" data-id="${it.id}" style="border-color:var(--line)${idx===items.length-1 ? ';opacity:.3' : ''}" ${idx===items.length-1 ? 'disabled' : ''} aria-label="הזזה למטה">▼</button>
+              <button class="ord-up chip w-7 h-7 rounded-lg text-sm bg-white border" data-id="${it.id}" style="border-color:var(--line)${idx===0 ? ';opacity:.3' : ''}" ${idx===0 ? 'disabled' : ''} aria-label="הזזה למעלה, ${esc(it.name)}">▲</button>
+              <button class="ord-down chip w-7 h-7 rounded-lg text-sm bg-white border" data-id="${it.id}" style="border-color:var(--line)${idx===items.length-1 ? ';opacity:.3' : ''}" ${idx===items.length-1 ? 'disabled' : ''} aria-label="הזזה למטה, ${esc(it.name)}">▼</button>
             </div>
-            <button class="cat-item-row flex-1 text-right flex items-center justify-between gap-2" data-id="${it.id}">
+            <button class="cat-item-row flex-1 min-w-0 text-right flex items-center justify-between gap-2" data-id="${it.id}">
               <span class="text-sm font-semibold">${esc(it.name)}</span>
-              ${cart[it.id] ? `<span class="num text-xs rounded-lg px-1.5 py-0.5" style="background:var(--leaf-tint);color:var(--leaf-dark)">${cart[it.id]}</span>` : ''}
+              ${cart[it.id] ? `<span class="num text-xs rounded-lg px-1.5 py-0.5" style="background:var(--leaf-tint);color:var(--leaf-dark)">${cart[it.id]}</span><span class="sr-only">בעגלה</span>` : ''}
             </button>
-            ${extra[it.id] !== undefined ? `<button class="cat-item-del chip w-8 h-8 rounded-lg text-base shrink-0" data-id="${it.id}" style="background:#FBEAE7;color:#A33A2B" aria-label="מחיקת מוצר">×</button>` : ''}
+            ${extra[it.id] !== undefined ? `<button class="cat-item-del chip w-8 h-8 rounded-lg text-base shrink-0" data-id="${it.id}" style="background:#FBEAE7;color:#A33A2B" aria-label="מחיקת מוצר, ${esc(it.name)}">×</button>` : ''}
           </div>`).join('')}
       </div>
     </div>`;
 }
 function bindCategoryList(){
-  document.querySelectorAll('.cat-item-row').forEach(b => b.addEventListener('click', () => openQty(Number(b.dataset.id))));
+  document.querySelectorAll('.cat-item-row').forEach(b => b.addEventListener('click', () => openQty(Number(b.dataset.id), b)));
   document.querySelectorAll('.ord-up').forEach(b => b.addEventListener('click', () => moveItem(Number(b.dataset.id), -1)));
   document.querySelectorAll('.ord-down').forEach(b => b.addEventListener('click', () => moveItem(Number(b.dataset.id), 1)));
   document.querySelectorAll('.cat-item-del').forEach(b => b.addEventListener('click', () => deleteCustomItem(Number(b.dataset.id))));
-  document.querySelectorAll('.back-all-btn').forEach(b => b.addEventListener('click', () => { categoryFilter = null; renderCatalog(); }));
+  document.querySelectorAll('.back-all-btn').forEach(b => b.addEventListener('click', () => {
+    const leftCategoryId = categoryFilter;
+    categoryFilter = null;
+    renderCatalog();
+    focusElement($(`.cat-header[data-cat="${leftCategoryId}"]`) ?? $('#catalogTitle'));
+  }));
 }
 
 function renderCategoryChips(merged){
@@ -858,12 +1109,13 @@ function renderCategoryChips(merged){
   const chipStyle = on => on
     ? 'background:var(--leaf);color:#fff;border-color:var(--leaf)'
     : 'background:#fff;color:var(--ink);border-color:var(--line)';
-  const chips = [`<button class="cat-chip chip shrink-0 rounded-xl px-3 py-1.5 text-xs font-bold border" data-cat="" style="${chipStyle(categoryFilter===null)}">הכל</button>`]
-    .concat(cats.map(c => `<button class="cat-chip chip shrink-0 rounded-xl px-3 py-1.5 text-xs font-bold border" data-cat="${c.id}" style="${chipStyle(categoryFilter===c.id)}">${esc(c.name)}</button>`));
+  const chips = [`<button class="cat-chip chip shrink-0 rounded-xl px-3 py-1.5 text-xs font-bold border" data-cat="" aria-pressed="${categoryFilter===null}" style="${chipStyle(categoryFilter===null)}">${tickHTML(categoryFilter===null)}הכל</button>`]
+    .concat(cats.map(c => `<button class="cat-chip chip shrink-0 rounded-xl px-3 py-1.5 text-xs font-bold border" data-cat="${c.id}" aria-pressed="${categoryFilter===c.id}" style="${chipStyle(categoryFilter===c.id)}">${tickHTML(categoryFilter===c.id)}${esc(c.name)}</button>`));
   $('#categoryChips').innerHTML = chips.join('');
   document.querySelectorAll('.cat-chip').forEach(b => b.addEventListener('click', () => {
     categoryFilter = b.dataset.cat === '' ? null : Number(b.dataset.cat);
     renderCatalog();
+    announceSearchResults();
   }));
 }
 
@@ -880,19 +1132,41 @@ function moveItem(id, dir){
   rank[a.id] = rb; rank[b.id] = ra;
   persist();
   renderCatalog();
+  const [sameArrow, otherArrow] = (dir < 0 ? ['up','down'] : ['down','up']).map(way => $(`.ord-${way}[data-id="${id}"]`));
+  focusElement(sameArrow.disabled ? otherArrow : sameArrow);
 }
 
 function deleteCustomItem(id){
   if (extra[id] === undefined) return;
   if (!confirm(`למחוק את "${nameOf(id)}" מהרשימה?`)) return;
+  const rowIds = [...document.querySelectorAll('.cat-item-row')].map(row => row.dataset.id);
+  const rowIndex = rowIds.indexOf(String(id));
+  const neighborId = rowIds[rowIndex + 1] ?? rowIds[rowIndex - 1];
   delete extra[id]; delete cart[id]; delete checked[id]; delete rank[id]; delete customPrices[id];
   order = order.filter(x => x !== id);
   persist();
+  if (!mergedList().some(i => categoryIdOf(i.id) === categoryFilter)) categoryFilter = null;
   renderCatalog(); updateBadge();
+  focusElement($(`.cat-item-del[data-id="${neighborId}"]`) ?? $(`.cat-item-row[data-id="${neighborId}"]`) ?? $('#catalogTitle'));
   toast('המוצר נמחק');
 }
 
-function renderCatalog(){
+const tickHTML = isSelected => isSelected ? '<span class="tick" aria-hidden="true">✓</span>' : '';
+
+function renderCatalog(){ renderKeepingFocus($('#view-catalog'), drawCatalog); }
+
+let searchAnnounceTimer;
+function announceSearchResults(){
+   clearTimeout(searchAnnounceTimer);
+   if (!$('#search').value.trim()) return;
+   searchAnnounceTimer = setTimeout(() => {
+      const resultCount = $('#catalogGrid').children.length;
+      if (!resultCount) announce($('#catalogEmpty').textContent.trim());
+      else announce(resultCount === 1 ? 'תוצאה אחת' : `${resultCount} תוצאות`);
+   }, 400);
+}
+
+function drawCatalog(){
   const q = $('#search').value.trim();
   const merged = mergedList();
 
@@ -929,16 +1203,17 @@ function renderCatalog(){
     bindSections();
   }
 }
-$('#search').addEventListener('input', renderCatalog);
+$('#search').addEventListener('input', () => { renderCatalog(); announceSearchResults(); });
 
 /* =========================================================
    5ב. הוספת מוצר חדש
    ========================================================= */
 let newItemCategoryId = CATEGORIES[0].id;
-function renderNewItemCategoryPicker(){
+function renderNewItemCategoryPicker(){ renderKeepingFocus($('#newItemCategoryPicker'), drawNewItemCategoryPicker); }
+function drawNewItemCategoryPicker(){
   $('#newItemCategoryPicker').innerHTML = CATEGORIES.map(c => `
-    <button type="button" class="new-item-cat chip shrink-0 rounded-xl px-3 py-1.5 text-xs font-bold border" data-cat="${c.id}"
-      style="${c.id===newItemCategoryId ? 'background:var(--leaf);color:#fff;border-color:var(--leaf)' : 'background:#fff;color:var(--ink);border-color:var(--line)'}">${esc(c.name)}</button>`).join('');
+    <button type="button" class="new-item-cat chip shrink-0 rounded-xl px-3 py-1.5 text-xs font-bold border" data-cat="${c.id}" aria-pressed="${c.id===newItemCategoryId}"
+      style="${c.id===newItemCategoryId ? 'background:var(--leaf);color:#fff;border-color:var(--leaf)' : 'background:#fff;color:var(--ink);border-color:var(--line)'}">${tickHTML(c.id===newItemCategoryId)}${esc(c.name)}</button>`).join('');
   document.querySelectorAll('.new-item-cat').forEach(b => b.addEventListener('click', () => {
     newItemCategoryId = Number(b.dataset.cat);
     renderNewItemCategoryPicker();
@@ -948,15 +1223,18 @@ $('#addItemBtn').addEventListener('click', () => {
   newItemCategoryId = categoryFilter !== null ? categoryFilter : CATEGORIES[0].id;
   renderNewItemCategoryPicker();
   $('#newItemName').value = '';
-  openModal($('#addItemModal'));
-  setTimeout(() => $('#newItemName').focus(), 50);
+  clearFieldError($('#newItemName'), $('#newItemNameError'));
+  openModal($('#addItemModal'), $('#newItemName'), $('#addItemBtn'));
 });
 $('#newItemCancel').addEventListener('click', () => closeModal($('#addItemModal')));
 $('#addItemModal').addEventListener('click', e => { if (e.target === $('#addItemModal')) closeModal($('#addItemModal')); });
-$('#newItemName').addEventListener('keydown', e => { if (e.key === 'Enter') $('#newItemConfirm').click(); });
+$('#newItemName').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('#newItemConfirm').click(); } });
+$('#newItemName').addEventListener('input', () => {
+  if ($('#newItemName').value.trim()) clearFieldError($('#newItemName'), $('#newItemNameError'));
+});
 $('#newItemConfirm').addEventListener('click', () => {
   const name = $('#newItemName').value.trim();
-  if (!name) { toast('נא להזין שם מוצר'); return; }
+  if (!name) { showFieldError($('#newItemName'), $('#newItemNameError'), 'נא להזין שם מוצר'); return; }
   const catId = newItemCategoryId;
   const inCat = mergedList().filter(i => categoryIdOf(i.id) === catId);
   const maxId = inCat.length ? Math.max(...inCat.map(i => i.id)) : catId;
@@ -973,14 +1251,13 @@ $('#newItemConfirm').addEventListener('click', () => {
    6. מודאל כמות
    ========================================================= */
 let qtyId = null;
-function openQty(id){
+function openQty(id, opener){
   qtyId = id;
   $('#qtyTitle').textContent = nameOf(id);
   $('#qtyInput').value = cart[id] || 1;
   $('#qtyConfirm').textContent = cart[id] ? 'עדכון' : 'הוספה לעגלה';
   renderQtyPrice(id);
-  openModal($('#qtyModal'));
-  setTimeout(() => $('#qtyInput').focus(), 50);
+  openModal($('#qtyModal'), $('#qtyInput'), opener);
 }
 const clampQty = () => {
   let v = parseInt($('#qtyInput').value, 10);
@@ -989,10 +1266,14 @@ const clampQty = () => {
   $('#qtyInput').value = v;
   return v;
 };
-$('#qtyMinus').addEventListener('click', () => { $('#qtyInput').value = Math.max(1, clampQty() - 1); });
-$('#qtyPlus').addEventListener('click', () => { $('#qtyInput').value = Math.min(999, clampQty() + 1); });
+const stepQty = step => {
+   $('#qtyInput').value = Math.min(999, Math.max(1, clampQty() + step));
+   announce(`כמות ${$('#qtyInput').value}`);
+};
+$('#qtyMinus').addEventListener('click', () => stepQty(-1));
+$('#qtyPlus').addEventListener('click', () => stepQty(1));
 document.querySelectorAll('.qty-quick').forEach(b =>
-  b.addEventListener('click', () => { $('#qtyInput').value = b.dataset.q; })
+  b.addEventListener('click', () => { $('#qtyInput').value = b.dataset.q; announce(`כמות ${b.dataset.q}`); })
 );
 $('#qtyCancel').addEventListener('click', () => closeModal($('#qtyModal')));
 $('#qtyModal').addEventListener('click', e => { if (e.target === $('#qtyModal')) closeModal($('#qtyModal')); });
@@ -1000,6 +1281,7 @@ function renderQtyPrice(id){
   const storePrice = storePriceOf(id);
   const price = priceOf(id);
   $('#qtyPrice').value = price === null ? '' : price.toFixed(2);
+  clearFieldError($('#qtyPrice'), $('#qtyPriceError'));
   $('#qtyPriceUnit').textContent = priceUnitLabel(id);
   $('#qtyUnitHint').classList.toggle('hidden', !isPerKg(id));
   $('#qtyPriceReset').classList.toggle('hidden', !(hasCustomPrice(id) && storePrice));
@@ -1013,22 +1295,29 @@ $('#qtyPriceReset').addEventListener('click', () => {
   delete customPrices[qtyId];
   persist();
   renderQtyPrice(qtyId);
+  $('#qtyPrice').focus();
+});
+$('#qtyPrice').addEventListener('input', () => {
+  const raw = $('#qtyPrice').value.trim();
+  if (!raw || parsePriceInput(raw) !== null) clearFieldError($('#qtyPrice'), $('#qtyPriceError'));
 });
 
 function savePriceFromInput(id){
   const raw = $('#qtyPrice').value.trim();
   const storePrice = storePriceOf(id);
   if (!raw) { delete customPrices[id]; return true; }
-  const parsed = parsePrice(raw);
-  if (parsed === null) { toast('המחיר לא תקין'); return false; }
+  const parsed = parsePriceInput(raw);
+  if (parsed === null) { showFieldError($('#qtyPrice'), $('#qtyPriceError'), 'המחיר לא תקין. הזינו מספר, למשל 12.90'); return false; }
   if (storePrice && !hasCustomPrice(id) && parsed === storePrice.price) return true;
   customPrices[id] = parsed;
   return true;
 }
 
 $('#qtyConfirm').addEventListener('click', () => {
-  const q = clampQty();
   if (!savePriceFromInput(qtyId)) return;
+  const typedQty = Number($('#qtyInput').value);
+  const q = clampQty();
+  const isQtyCorrected = typedQty !== q;
   const isNew = !cart[qtyId];
   cart[qtyId] = q;
   if (isNew) order.push(qtyId);
@@ -1036,7 +1325,9 @@ $('#qtyConfirm').addEventListener('click', () => {
   closeModal($('#qtyModal'));
   renderCatalog(); updateBadge();
   if (view === 'cart') renderCart();
-  toast(`${nameOf(qtyId)} · ${q} ${isNew ? 'נוסף לעגלה' : 'עודכן'}`);
+  const message = `${nameOf(qtyId)} · ${q} ${isNew ? 'נוסף לעגלה' : 'עודכן'}`;
+  const spokenParts = [message, isQtyCorrected ? `הכמות תוקנה ל-${q}` : '', view === 'cart' ? cartTotalAnnouncement() : ''];
+  toast(message, spokenParts.filter(Boolean).join('. '));
 });
 
 /* =========================================================
@@ -1050,29 +1341,34 @@ function cartOrdered(){
   return seen;
 }
 
-function renderCart(){
+const cartTotalAnnouncement = () => allIds().length ? `סה״כ ${formatMoney(cartSummary(allIds()).total)}` : 'העגלה ריקה';
+
+function renderCart(){ renderKeepingFocus($('#cartList'), drawCart); }
+
+function drawCart(){
   const ids = cartOrdered();
   $('#cartEmpty').classList.toggle('hidden', ids.length > 0);
+  $('#cartList').classList.toggle('hidden', ids.length === 0);
   $('#cartList').innerHTML = ids.map(id => `
-    <div class="rounded-2xl bg-white border p-3 flex items-center gap-3" style="border-color:var(--line)">
-      <button class="cart-edit flex-1 min-w-0 text-right" data-id="${id}">
+    <div role="listitem" class="rounded-2xl bg-white border p-3 flex flex-wrap items-center gap-3" style="border-color:var(--line)">
+      <button class="cart-edit flex-[1_1_5.5rem] min-w-0 text-right" data-id="${id}">
         <span class="block font-semibold text-sm">${esc(nameOf(id))}</span>
-        <span class="block text-[11px] mt-0.5" style="color:var(--ink-soft)">${priceOf(id) === null
+        <span class="block text-[0.6875rem] mt-0.5" style="color:var(--ink-soft)">${priceOf(id) === null
           ? 'אין מחיר · לחצו להזנה'
           : `<span class="num">${formatMoney(priceOf(id))}</span> ${priceUnitLabel(id)} · <b class="num" style="color:var(--ink)">${formatMoney(lineTotalOf(id))}</b>`}</span>
       </button>
       <div class="flex items-center gap-1 rounded-xl p-1" style="background:var(--field)">
-        <button class="cart-dec chip w-8 h-8 rounded-lg bg-white text-lg font-bold" data-id="${id}" aria-label="פחות">−</button>
+        <button class="cart-dec chip w-8 h-8 rounded-lg bg-white text-lg font-bold" data-id="${id}" aria-label="פחות, ${esc(nameOf(id))}">−</button>
         <span class="num w-8 text-center text-sm font-bold">${cart[id]}</span>
-        <button class="cart-inc chip w-8 h-8 rounded-lg bg-white text-lg font-bold" data-id="${id}" aria-label="עוד">+</button>
+        <button class="cart-inc chip w-8 h-8 rounded-lg bg-white text-lg font-bold" data-id="${id}" aria-label="עוד, ${esc(nameOf(id))}">+</button>
       </div>
-      <button class="cart-del chip w-9 h-9 rounded-xl text-lg" data-id="${id}" aria-label="הסרה" style="background:#FBEAE7;color:#A33A2B">×</button>
+      <button class="cart-del chip w-9 h-9 ms-auto rounded-xl text-lg" data-id="${id}" aria-label="הסרה, ${esc(nameOf(id))}" style="background:#FBEAE7;color:#A33A2B">×</button>
     </div>`).join('');
 
   document.querySelectorAll('.cart-inc').forEach(b => b.addEventListener('click', () => changeQty(+b.dataset.id, 1)));
   document.querySelectorAll('.cart-dec').forEach(b => b.addEventListener('click', () => changeQty(+b.dataset.id, -1)));
   document.querySelectorAll('.cart-del').forEach(b => b.addEventListener('click', () => removeItem(+b.dataset.id)));
-  document.querySelectorAll('.cart-edit').forEach(b => b.addEventListener('click', () => openQty(+b.dataset.id)));
+  document.querySelectorAll('.cart-edit').forEach(b => b.addEventListener('click', () => openQty(+b.dataset.id, b)));
   renderCartTotal(ids);
 }
 
@@ -1097,13 +1393,19 @@ function changeQty(id, d){
   if (next < 1) { removeItem(id); return; }
   cart[id] = Math.min(999, next);
   persist(); renderCart(); updateBadge();
+  announce(`${nameOf(id)}, כמות ${cart[id]}. ${cartTotalAnnouncement()}`);
 }
 function removeItem(id){
   const n = nameOf(id);
+  const rowIds = cartOrdered();
+  const rowIndex = rowIds.indexOf(id);
+  const neighborId = rowIds[rowIndex + 1] ?? rowIds[rowIndex - 1];
+  const controlClass = document.activeElement.classList.contains('cart-dec') ? 'cart-dec' : 'cart-del';
   delete cart[id]; delete checked[id];
   order = order.filter(x => x !== id);
   persist(); renderCart(); updateBadge();
-  toast(n + ' הוסר מהעגלה');
+  focusElement(neighborId === undefined ? $('#cartTitle') : $(`.${controlClass}[data-id="${neighborId}"]`));
+  toast(n + ' הוסר מהעגלה', `${n} הוסר מהעגלה. ${cartTotalAnnouncement()}`);
 }
 $('#clearCart').addEventListener('click', () => {
   if (!allIds().length) return;
@@ -1124,16 +1426,23 @@ function updateBadge(){
 /* =========================================================
    8. מצב קניות — ממוין לפי מזהה (סדר המעברים)
    ========================================================= */
-function renderShop(){
+const progressAnnouncement = () => {
+   const ids = allIds();
+   return `${ids.filter(id => checked[id]).length} מתוך ${ids.length} מוצרים סומנו`;
+};
+
+function renderShop(){ renderKeepingFocus($('#tape'), drawShop); }
+
+function drawShop(){
   const ids = allIds().sort((a,b) => a - b);   // המיון היחיד שקובע כאן
   $('#shopEmpty').classList.toggle('hidden', ids.length > 0);
   $('#tape').innerHTML = ids.map(id => `
-    <button class="shop-row w-full text-right py-3 dash flex items-center gap-3 ${checked[id] ? 'done' : ''}" data-id="${id}">
-      <span class="w-6 h-6 rounded-md border-2 flex items-center justify-center text-xs shrink-0"
-            style="border-color:${checked[id] ? 'var(--leaf)' : 'var(--line)'};background:${checked[id] ? 'var(--leaf)' : '#fff'};color:#fff">${checked[id] ? '✓' : ''}</span>
-      <span class="name flex-1 font-semibold text-base" style="opacity:${checked[id] ? .45 : 1}">${esc(nameOf(id))}</span>
-      <span class="num text-sm" style="color:var(--ink-soft);opacity:${checked[id] ? .45 : 1}">×${cart[id]}</span>
-      <span class="num text-sm w-20 text-left shrink-0" style="opacity:${checked[id] ? .45 : 1}">${lineTotalOf(id) === null ? '—' : formatMoney(lineTotalOf(id))}</span>
+    <button class="shop-row w-full text-right py-3 dash flex flex-wrap items-center gap-3 ${checked[id] ? 'done' : ''}" data-id="${id}" role="checkbox" aria-checked="${!!checked[id]}">
+      <span class="w-6 h-6 rounded-md border-2 flex items-center justify-center text-xs shrink-0" aria-hidden="true"
+            style="border-color:${checked[id] ? 'var(--leaf)' : 'var(--field-line)'};background:${checked[id] ? 'var(--leaf)' : '#fff'};color:#fff">${checked[id] ? '✓' : ''}</span>
+      <span class="name flex-[1_1_4rem] min-w-0 font-semibold text-base">${esc(nameOf(id))}</span>
+      <span class="shop-qty num text-sm">×${cart[id]}</span>
+      <span class="shop-price num text-sm w-20 ms-auto text-left shrink-0">${lineTotalOf(id) === null ? '<span aria-hidden="true">—</span><span class="sr-only">אין מחיר</span>' : formatMoney(lineTotalOf(id))}</span>
     </button>`).join('');
 
   const summary = cartSummary(ids);
@@ -1146,14 +1455,22 @@ function renderShop(){
     const id = r.dataset.id;
     if (checked[id]) delete checked[id]; else checked[id] = true;
     persist(); renderShop();
+    announce(`${progressAnnouncement()}. כבר בעגלה ${formatMoney(cartSummary(allIds()).collected)}`);
   }));
 
   const total = ids.length;
   const done = ids.filter(id => checked[id]).length;
   $('#progressBar').style.width = total ? (done / total * 100) + '%' : '0%';
   $('#progressText').textContent = `${done}/${total}`;
+  $('#progressSummary').textContent = progressAnnouncement();
+  $('#progressTrack').setAttribute('aria-valuemax', Math.max(total, 1));
+  $('#progressTrack').setAttribute('aria-valuenow', done);
+  $('#progressTrack').setAttribute('aria-valuetext', progressAnnouncement());
 }
-$('#resetChecks').addEventListener('click', () => { checked = {}; persist(); renderShop(); toast('הסימונים אופסו'); });
+$('#resetChecks').addEventListener('click', () => {
+  checked = {}; persist(); renderShop();
+  toast('הסימונים אופסו', `הסימונים אופסו. ${progressAnnouncement()}`);
+});
 
 /* =========================================================
    9. ייצוא לקובץ
@@ -1216,15 +1533,16 @@ function handleImport(text){
 
   if (!pendingConflicts.length) { applyMerge(); return; }
   renderConflicts();
-  openModal($('#mergeModal'));
+  openModal($('#mergeModal'), $('.all-btn'), $('#importBtn'));
 }
 
-function renderConflicts(){
+function renderConflicts(){ renderKeepingFocus($('#conflictList'), drawConflicts); }
+function drawConflicts(){
   $('#mergeSummary').textContent =
     `${pendingAdds.length} מוצרים חדשים יתווספו אוטומטית · ${pendingConflicts.length} מוצרים עם כמות שונה מחכים להחלטה`;
   $('#conflictList').innerHTML = pendingConflicts.map((c, i) => `
-    <div class="rounded-2xl border p-3" style="border-color:var(--line)">
-      <div class="flex items-baseline justify-between">
+    <div class="rounded-2xl border p-3" style="border-color:var(--line)" role="group" aria-label="${esc(c.name)}">
+      <div class="flex flex-wrap items-baseline justify-between gap-x-2">
         <span class="font-bold text-sm">${esc(c.name)}</span>
         <span class="num text-xs" style="color:var(--ink-soft)">אצלי ${c.mine} · בקובץ ${c.theirs}</span>
       </div>
@@ -1244,6 +1562,8 @@ function renderConflicts(){
     b.style.background = on ? 'var(--leaf)' : '#fff';
     b.style.color = on ? '#fff' : 'var(--ink)';
     b.style.borderColor = on ? 'var(--leaf)' : 'var(--line)';
+    b.setAttribute('aria-pressed', on);
+    b.insertAdjacentHTML('afterbegin', tickHTML(on));
     b.addEventListener('click', () => { c.choice = b.dataset.c; renderConflicts(); });
   });
 }
@@ -1251,6 +1571,7 @@ function renderConflicts(){
 document.querySelectorAll('.all-btn').forEach(b => b.addEventListener('click', () => {
   pendingConflicts.forEach(c => c.choice = b.dataset.all);
   renderConflicts();
+   announce('הבחירה הוחלה על כל המוצרים');
 }));
 
 $('#mergeCancel').addEventListener('click', () => {
@@ -1274,20 +1595,23 @@ function applyMerge(){
   closeModal($('#mergeModal'));
   renderCatalog(); renderCart(); updateBadge();
   if (view === 'shop') renderShop();
-  toast(hadConflicts
+  const message = hadConflicts
     ? `המיזוג הושלם · ${added} נוספו, ${updated} עודכנו`
-    : `המיזוג הושלם · ${added} מוצרים נוספו`);
+    : `המיזוג הושלם · ${added} מוצרים נוספו`;
+  toast(message, view === 'cart' ? `${message}. ${cartTotalAnnouncement()}` : message);
 }
 
 const signatureModal = $('#signatureModal');
 const signatureLink = $('#signatureLink');
 const signatureImage = $('#signatureImage');
+const signatureStill = $('#signatureStill');
+const signaturePauseButton = $('#signaturePause');
+const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
 const signatureTapCount = 5;
 const signatureTapWindowMs = 3000;
 const signatureBackdropGraceMs = 600;
 let titleTapTimes = [];
 let signatureOpenedAt = 0;
-let elementFocusedBeforeSignature = null;
 
 const isSignatureOpen = () => !signatureModal.classList.contains('hidden');
 
@@ -1297,21 +1621,37 @@ function loadSignatureImage(){
    signatureImage.src = './nexa-studio.gif';
 }
 
+function drawSignatureStill(){
+   if (!signatureImage.naturalWidth) return;
+   signatureStill.width = signatureImage.naturalWidth;
+   signatureStill.height = signatureImage.naturalHeight;
+   signatureStill.getContext('2d').drawImage(signatureImage, 0, 0);
+}
+
+function setSignaturePaused(isPaused){
+   signatureLink.dataset.paused = isPaused;
+   signaturePauseButton.textContent = isPaused ? 'הפעלת האנימציה' : 'עצירת האנימציה';
+   if (isPaused) drawSignatureStill();
+}
+
 function openSignature(){
    if (isSignatureOpen()) return;
-   elementFocusedBeforeSignature = document.activeElement;
    signatureOpenedAt = Date.now();
    loadSignatureImage();
-   openModal(signatureModal);
-   signatureLink.focus();
+   setSignaturePaused(reducedMotionQuery.matches);
+   const opener = document.activeElement === document.body ? $('#brandTitle') : document.activeElement;
+   openModal(signatureModal, signatureLink, opener);
 }
 
-function closeSignature(){
-   closeModal(signatureModal);
-   if (elementFocusedBeforeSignature?.isConnected) elementFocusedBeforeSignature.focus({preventScroll:true});
-}
+function closeSignature(){ closeModal(signatureModal); }
 
-signatureImage.addEventListener('load', () => { signatureLink.dataset.state = 'ready'; });
+$('#signatureClose').addEventListener('click', closeSignature);
+signaturePauseButton.addEventListener('click', () => setSignaturePaused(signatureLink.dataset.paused !== 'true'));
+
+signatureImage.addEventListener('load', () => {
+   drawSignatureStill();
+   signatureLink.dataset.state = 'ready';
+});
 signatureImage.addEventListener('error', () => {
    signatureLink.dataset.state = 'error';
    signatureImage.removeAttribute('src');
@@ -1334,9 +1674,6 @@ document.addEventListener('keydown', e => {
    if (e.ctrlKey && e.shiftKey && e.code === 'KeyY') {
       e.preventDefault();
       openSignature();
-   } else if (e.key === 'Tab' && isSignatureOpen()) {
-      e.preventDefault();
-      signatureLink.focus();
    }
 });
 
@@ -1344,15 +1681,23 @@ document.addEventListener('keydown', e => {
    11. הפעלה
    ========================================================= */
 document.addEventListener('keydown', e => {
-   if (e.key === 'Escape' && isSignatureOpen()) { closeSignature(); return; }
-  if (e.key === 'Escape'){ closeModal($('#qtyModal')); closeModal($('#mergeModal')); closeModal($('#addItemModal')); }
+   const topModal = modalStack.at(-1)?.element;
+   if (!topModal) return;
+   if (e.key === 'Escape') { e.preventDefault(); closeModal(topModal); }
+   else if (e.key === 'Tab') containFocus(topModal, e);
 });
-$('#qtyInput').addEventListener('keydown', e => { if (e.key === 'Enter') $('#qtyConfirm').click(); });
-$('#qtyPrice').addEventListener('keydown', e => { if (e.key === 'Enter') $('#qtyConfirm').click(); });
+document.addEventListener('keydown', e => {
+   if (e.repeat && e.key === 'Enter' && e.target.closest('button')) e.preventDefault();
+});
+$('#qtyInput').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('#qtyConfirm').click(); } });
+$('#qtyPrice').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('#qtyConfirm').click(); } });
+
+new ResizeObserver(() => document.documentElement.style.setProperty('--header-height', `${$('header').offsetHeight}px`)).observe($('header'));
 
 renderCatalog();
 updateBadge();
 setView('catalog');
+if (location.hash === statementHash) openStatement();
 if (!store.available) toast('השמירה האוטומטית כבויה בדפדפן הזה — כדאי לייצא לקובץ');
 </script>
 </body>
