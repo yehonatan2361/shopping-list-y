@@ -1,0 +1,1359 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#16241B">
+<title>מסלול · רשימת קניות</title>
+<link rel="icon" type="image/png" href="./shopping.png">
+<link rel="apple-touch-icon" sizes="180x180" href="./shopping.png">
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700;800&family=Secular+One&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#16241B;
+    --ink-soft:#3D4F43;
+    --field:#F5F6F1;
+    --card:#FFFFFF;
+    --leaf:#4C7A34;
+    --leaf-dark:#3A5F27;
+    --leaf-tint:#E6EEDF;
+    --citrus:#F2C230;
+    --line:#D9DED4;
+  }
+  html,body{background:var(--field);color:var(--ink);}
+  body{font-family:'Assistant',system-ui,'Segoe UI',Arial,sans-serif;-webkit-tap-highlight-color:transparent;}
+  h1,h2,.display{font-family:'Secular One','Assistant',system-ui,sans-serif;font-weight:400;letter-spacing:0;}
+  .num{font-family:'IBM Plex Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums;}
+  .chip{transition:transform .12s ease, background-color .12s ease, border-color .12s ease;}
+  .chip:active{transform:scale(.96);}
+  .sheet{animation:rise .22s cubic-bezier(.2,.8,.3,1);}
+  .fade{animation:fade .18s ease;}
+  @keyframes rise{from{transform:translateY(18px);opacity:0}to{transform:none;opacity:1}}
+  @keyframes fade{from{opacity:0}to{opacity:1}}
+  @keyframes pop{0%{transform:scale(1)}45%{transform:scale(1.06)}100%{transform:scale(1)}}
+  .pop{animation:pop .3s ease;}
+  /* קצה סרט קופה משונן — האלמנט החתימתי של מצב הקניות */
+  .zig{height:12px;background:
+    linear-gradient(-45deg,var(--card) 33.4%,transparent 33.6%) 0 0/16px 16px repeat-x,
+    linear-gradient(45deg,var(--card) 33.4%,transparent 33.6%) 0 0/16px 16px repeat-x;}
+  .zig-top{transform:scaleY(-1);}
+  .dash{border-bottom:1px dashed var(--line);}
+  .done .name{text-decoration:line-through;text-decoration-thickness:2px;}
+  input[type=number]{-moz-appearance:textfield;}
+  input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0;}
+  ::-webkit-scrollbar{width:8px;height:8px}
+  ::-webkit-scrollbar-thumb{background:#C8CFC2;border-radius:8px}
+  .chip-scroll{-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scrollbar-width:none;}
+  .chip-scroll::-webkit-scrollbar{display:none;}
+  :focus-visible{outline:3px solid var(--citrus);outline-offset:2px;border-radius:8px;}
+  @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+   #brandTitle{-webkit-user-select:none;user-select:none;touch-action:manipulation;}
+   #creditLink{display:inline-block;padding:12px 8px;font-size:16px;line-height:20px;font-weight:800;color:var(--ink);text-underline-offset:4px;text-decoration-color:var(--citrus);text-decoration-thickness:3px;}
+   #creditLink:hover,#creditLink:focus-visible{text-decoration-line:underline;}
+   #signatureLink{position:relative;display:flex;align-items:center;justify-content:center;width:min(92vw, 640px, calc(85vh * 16 / 9));aspect-ratio:16/9;overflow:hidden;border-radius:8px;background:var(--ink);color:#fff;}
+   #signatureImage{position:absolute;inset:0;width:100%;height:100%;opacity:0;}
+   #signatureFallback{display:none;font-size:28px;font-weight:800;}
+   #signatureLink[data-state="ready"] #signatureImage{opacity:1;}
+   #signatureLink[data-state="ready"] #signatureLoading,#signatureLink[data-state="error"] #signatureLoading,#signatureLink[data-state="error"] #signatureImage{display:none;}
+   #signatureLink[data-state="error"] #signatureFallback{display:block;}
+</style>
+</head>
+<body class="min-h-screen">
+
+<!-- ===== כותרת + ניווט ===== -->
+<header class="sticky top-0 z-30" style="background:var(--ink)">
+  <div class="max-w-3xl mx-auto px-4 pt-4 pb-2">
+    <div class="flex items-baseline justify-between">
+      <h1 id="brandTitle" class="display text-2xl" style="color:#FFF">מַסְלוּל</h1>
+      <p class="text-xs" style="color:#9FB3A3">הרשימה מסודרת לפי סדר המעברים בסופר</p>
+    </div>
+    <nav class="mt-3 flex gap-1 p-1 rounded-2xl" style="background:#22352A" role="tablist">
+      <button data-view="catalog" class="tab flex-1 rounded-xl py-2 text-sm font-bold chip" role="tab">מוצרים</button>
+      <button data-view="cart" class="tab flex-1 rounded-xl py-2 text-sm font-bold chip" role="tab">
+        העגלה שלי <span id="cartBadge" class="num text-xs"></span>
+      </button>
+      <button data-view="shop" class="tab flex-1 rounded-xl py-2 text-sm font-bold chip" role="tab">מצב קניות</button>
+    </nav>
+  </div>
+</header>
+
+<main class="max-w-3xl mx-auto px-4 pb-32 pt-4">
+
+  <!-- ===== מוצרים ===== -->
+  <section id="view-catalog">
+    <div class="flex gap-2">
+      <label class="block relative flex-1">
+        <span class="sr-only">חיפוש מוצר</span>
+        <input id="search" type="search" placeholder="חיפוש מוצר…" autocomplete="off"
+          class="w-full rounded-2xl border px-4 py-3 text-base bg-white" style="border-color:var(--line)">
+      </label>
+      <button id="addItemBtn" class="shrink-0 rounded-2xl px-4 text-sm font-bold chip" style="background:var(--leaf);color:#fff">+ מוצר</button>
+    </div>
+
+    <div id="categoryChips" class="chip-scroll mt-3 flex gap-1.5 overflow-x-auto pb-1"></div>
+
+    <p class="mt-2 text-xs" style="color:var(--ink-soft)">המוצרים מוצגים לפי קטגוריות, בסדר ההליכה בחנות. לחצו על קטגוריה כדי לסנן ולסדר מחדש.</p>
+
+    <div id="categorySections" class="mt-3 space-y-5"></div>
+    <div id="catalogGrid" class="hidden mt-3 grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+
+    <p id="catalogEmpty" class="hidden mt-8 text-center text-sm" style="color:var(--ink-soft)">
+      לא נמצא מוצר בשם הזה. נסו חלק מהמילה.
+    </p>
+  </section>
+
+  <!-- ===== העגלה ===== -->
+  <section id="view-cart" class="hidden">
+    <div class="flex items-center justify-between">
+      <h2 class="display text-xl">העגלה שלי</h2>
+      <button id="clearCart" class="text-sm font-bold chip px-3 py-1.5 rounded-xl" style="color:#A33A2B;background:#FBEAE7">רוקנו את העגלה</button>
+    </div>
+    <p class="mt-1 text-xs" style="color:var(--ink-soft)">לפי סדר ההוספה. בלשונית «מצב קניות» זה מסתדר לפי המעברים.</p>
+    <div id="cartList" class="mt-4 space-y-2"></div>
+    <div id="cartTotal" class="hidden mt-3 rounded-2xl p-4 flex items-baseline justify-between gap-3" style="background:var(--ink);color:#fff">
+      <div>
+        <p class="display text-base">סה״כ משוער בקופה</p>
+        <p id="cartTotalNote" class="text-[11px] mt-0.5" style="color:#9FB3A3"></p>
+      </div>
+      <span id="cartTotalValue" class="num text-2xl font-semibold"></span>
+    </div>
+    <div id="cartEmpty" class="hidden mt-10 text-center">
+      <p class="text-sm" style="color:var(--ink-soft)">העגלה ריקה.</p>
+      <button data-goto="catalog" class="mt-3 rounded-xl px-4 py-2 text-sm font-bold chip" style="background:var(--leaf);color:#fff">בחרו מוצרים</button>
+    </div>
+
+    <!-- שיתוף בקבצים -->
+    <div class="mt-8 rounded-2xl p-4" style="background:var(--leaf-tint)">
+      <h3 class="display text-base">שיתוף בין מכשירים</h3>
+      <p class="mt-1 text-xs" style="color:var(--ink-soft)">ייצאו קובץ, שלחו אותו לטלפון השני, ושם ייבאו ומזגו. הכול עובד גם בלי אינטרנט.</p>
+      <div class="mt-3 flex flex-col sm:flex-row gap-2">
+        <button id="exportBtn" class="flex-1 rounded-xl px-4 py-3 text-sm font-bold chip" style="background:var(--leaf);color:#fff">ייצוא הרשימה לקובץ</button>
+        <button id="importBtn" class="flex-1 rounded-xl px-4 py-3 text-sm font-bold chip border-2 bg-white" style="border-color:var(--leaf);color:var(--leaf-dark)">ייבוא ומיזוג מקובץ</button>
+      </div>
+      <input id="fileInput" type="file" accept=".json,application/json" class="hidden">
+    </div>
+  </section>
+
+  <!-- ===== מצב קניות ===== -->
+  <section id="view-shop" class="hidden">
+    <div class="flex items-center justify-between">
+      <h2 class="display text-xl">מצב קניות</h2>
+      <button id="resetChecks" class="text-sm font-bold chip px-3 py-1.5 rounded-xl bg-white border" style="border-color:var(--line)">איפוס סימונים</button>
+    </div>
+
+    <div class="mt-3 flex items-center gap-3">
+      <div class="flex-1 h-2 rounded-full overflow-hidden" style="background:var(--line)">
+        <div id="progressBar" class="h-full rounded-full" style="width:0%;background:var(--leaf);transition:width .25s ease"></div>
+      </div>
+      <span id="progressText" class="num text-sm" style="color:var(--ink-soft)">0/0</span>
+    </div>
+
+    <div class="mt-4">
+      <div class="zig zig-top"></div>
+      <div id="tape" class="px-4 py-2" style="background:var(--card)"></div>
+      <div id="tapeTotal" class="hidden px-4 pb-3" style="background:var(--card)">
+        <div class="pt-3 flex items-baseline justify-between" style="border-top:2px solid var(--ink)">
+          <span class="display text-lg">סה״כ</span>
+          <span id="tapeTotalValue" class="num text-xl font-semibold"></span>
+        </div>
+        <div class="mt-1 flex items-baseline justify-between text-sm" style="color:var(--leaf-dark)">
+          <span>כבר בעגלה</span>
+          <span id="tapeCollectedValue" class="num"></span>
+        </div>
+        <p id="tapeTotalNote" class="mt-2 text-[11px]" style="color:var(--ink-soft)"></p>
+      </div>
+      <div class="zig"></div>
+    </div>
+
+    <p id="shopEmpty" class="hidden mt-8 text-center text-sm" style="color:var(--ink-soft)">
+      אין מה לקנות עדיין. הוסיפו מוצרים ונחזור לכאן.
+    </p>
+  </section>
+
+   <p class="mt-10 text-center text-xs" style="color:var(--ink-soft)">
+      האתר נבנה ע״י
+      <a id="creditLink" href="https://yehonatan-developer.vercel.app/#/services" target="_blank" rel="noopener noreferrer" dir="ltr">NEXA .STUDIO</a>
+   </p>
+</main>
+
+<!-- ===== מודאל כמות ===== -->
+<div id="qtyModal" class="hidden fixed inset-0 z-50 items-end sm:items-center justify-center" style="background:rgba(22,36,27,.55)">
+  <div class="sheet w-full sm:max-w-sm rounded-t-3xl sm:rounded-3xl p-5" style="background:var(--card)">
+    <h3 id="qtyTitle" class="display text-xl"></h3>
+    <p class="mt-1 text-xs" style="color:var(--ink-soft)">כמה לוקחים?</p>
+
+    <div class="mt-4 flex items-center justify-center gap-4">
+      <button id="qtyMinus" class="w-12 h-12 rounded-2xl text-2xl font-bold chip" style="background:var(--field)">−</button>
+      <input id="qtyInput" type="number" min="1" max="999" step="1" value="1"
+        class="num w-24 text-center text-3xl py-2 rounded-2xl border" style="border-color:var(--line)">
+      <button id="qtyPlus" class="w-12 h-12 rounded-2xl text-2xl font-bold chip" style="background:var(--field)">+</button>
+    </div>
+    <p id="qtyUnitHint" class="hidden mt-2 text-center text-xs" style="color:var(--ink-soft)">מוצר שנמכר במשקל: הכמות נספרת בק״ג לצורך החישוב</p>
+
+    <div class="mt-3 flex justify-center gap-2">
+      <button class="qty-quick chip rounded-xl px-3 py-1.5 num text-sm border bg-white" data-q="1" style="border-color:var(--line)">1</button>
+      <button class="qty-quick chip rounded-xl px-3 py-1.5 num text-sm border bg-white" data-q="2" style="border-color:var(--line)">2</button>
+      <button class="qty-quick chip rounded-xl px-3 py-1.5 num text-sm border bg-white" data-q="3" style="border-color:var(--line)">3</button>
+      <button class="qty-quick chip rounded-xl px-3 py-1.5 num text-sm border bg-white" data-q="6" style="border-color:var(--line)">6</button>
+    </div>
+
+    <label class="block mt-5">
+      <span class="text-xs font-bold" style="color:var(--ink-soft)">מחיר <span id="qtyPriceUnit">ליח׳</span> (₪)</span>
+      <input id="qtyPrice" type="text" inputmode="decimal" placeholder="לא ידוע" autocomplete="off"
+        class="num mt-1 w-full rounded-2xl border px-4 py-2.5 text-base bg-white" style="border-color:var(--line)">
+    </label>
+    <div class="mt-1.5 flex items-start justify-between gap-2">
+      <p id="qtyPriceSource" class="text-[11px] leading-snug" style="color:var(--ink-soft)"></p>
+      <button id="qtyPriceReset" type="button" class="hidden shrink-0 text-[11px] font-bold underline" style="color:var(--leaf-dark)">חזרה למחיר החנות</button>
+    </div>
+
+    <div class="mt-5 flex gap-2">
+      <button id="qtyCancel" class="flex-1 rounded-xl py-3 text-sm font-bold chip" style="background:var(--field)">ביטול</button>
+      <button id="qtyConfirm" class="flex-1 rounded-xl py-3 text-sm font-bold chip" style="background:var(--leaf);color:#fff">הוספה לעגלה</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== מודאל מוצר חדש ===== -->
+<div id="addItemModal" class="hidden fixed inset-0 z-50 items-end sm:items-center justify-center" style="background:rgba(22,36,27,.55)">
+  <div class="sheet w-full sm:max-w-sm rounded-t-3xl sm:rounded-3xl p-5" style="background:var(--card)">
+    <h3 class="display text-xl">מוצר חדש</h3>
+    <p class="mt-1 text-xs" style="color:var(--ink-soft)">הוסיפו פריט שלא ברשימה, ובחרו לאיזו קטגוריה הוא שייך.</p>
+
+    <label class="block mt-4">
+      <span class="text-xs font-bold" style="color:var(--ink-soft)">שם המוצר</span>
+      <input id="newItemName" type="text" placeholder="למשל: קמח כוסמין" autocomplete="off"
+        class="mt-1 w-full rounded-2xl border px-4 py-3 text-base bg-white" style="border-color:var(--line)">
+    </label>
+
+    <div class="mt-3">
+      <span class="text-xs font-bold" style="color:var(--ink-soft)">קטגוריה</span>
+      <div id="newItemCategoryPicker" class="chip-scroll mt-1.5 flex gap-1.5 overflow-x-auto pb-1"></div>
+    </div>
+
+    <div class="mt-5 flex gap-2">
+      <button id="newItemCancel" class="flex-1 rounded-xl py-3 text-sm font-bold chip" style="background:var(--field)">ביטול</button>
+      <button id="newItemConfirm" class="flex-1 rounded-xl py-3 text-sm font-bold chip" style="background:var(--leaf);color:#fff">הוספה לרשימה</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== מודאל התנגשויות בייבוא ===== -->
+<div id="mergeModal" class="hidden fixed inset-0 z-50 items-end sm:items-center justify-center" style="background:rgba(22,36,27,.55)">
+  <div class="sheet w-full sm:max-w-lg max-h-[88vh] flex flex-col rounded-t-3xl sm:rounded-3xl" style="background:var(--card)">
+    <div class="p-5 pb-3 border-b" style="border-color:var(--line)">
+      <h3 class="display text-xl">מיזוג רשימות</h3>
+      <p id="mergeSummary" class="mt-1 text-xs" style="color:var(--ink-soft)"></p>
+      <div class="mt-3 flex flex-wrap gap-2">
+        <span class="text-xs self-center" style="color:var(--ink-soft)">החלה על הכול:</span>
+        <button class="all-btn chip rounded-lg px-2.5 py-1 text-xs font-bold border bg-white" data-all="keep" style="border-color:var(--line)">הכמות שלי</button>
+        <button class="all-btn chip rounded-lg px-2.5 py-1 text-xs font-bold border bg-white" data-all="incoming" style="border-color:var(--line)">מהקובץ</button>
+        <button class="all-btn chip rounded-lg px-2.5 py-1 text-xs font-bold border bg-white" data-all="sum" style="border-color:var(--line)">חיבור</button>
+      </div>
+    </div>
+    <div id="conflictList" class="flex-1 overflow-y-auto p-4 space-y-3"></div>
+    <div class="p-4 border-t flex gap-2" style="border-color:var(--line)">
+      <button id="mergeCancel" class="flex-1 rounded-xl py-3 text-sm font-bold chip" style="background:var(--field)">ביטול הייבוא</button>
+      <button id="mergeConfirm" class="flex-1 rounded-xl py-3 text-sm font-bold chip" style="background:var(--leaf);color:#fff">מיזוג הרשימות</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== הודעה צפה ===== -->
+<div id="toast" class="hidden fixed inset-x-0 bottom-6 z-[60] flex justify-center px-4">
+  <div id="toastBox" class="fade rounded-2xl px-4 py-3 text-sm font-bold shadow-lg max-w-md text-center" style="background:var(--ink);color:#fff"></div>
+</div>
+
+<div id="signatureModal" class="hidden fixed inset-0 z-[70] items-center justify-center" role="dialog" aria-modal="true" aria-label="חתימה דיגיטלית של NEXA .STUDIO" style="background:rgba(0,0,0,.85)">
+   <a id="signatureLink" href="https://yehonatan-developer.vercel.app/#/services" target="_blank" rel="noopener noreferrer" data-state="loading">
+      <img id="signatureImage" alt="NEXA .STUDIO, מעבר לאתר הסטודיו">
+      <span id="signatureLoading" aria-hidden="true">טוען…</span>
+      <span id="signatureFallback" dir="ltr">NEXA .STUDIO</span>
+   </a>
+</div>
+
+<script>
+/* =========================================================
+   1. קטלוג המוצרים — מאורגן לפי קטגוריות בסדר ההליכה בסופר.
+      כל קטגוריה מתחילה במספר עגול שקופץ ב-10,000 (100000,
+      110000, 120000...) והמזהים בתוכה קופצים ב-10, כדי שיהיה
+      המון מקום להכניס מוצר חדש או קטגוריה חדשה באמצע בעתיד.
+   ========================================================= */
+const CATALOG = [
+  /* פירות */
+  {id:100000,name:'תפוחים'},{id:100010,name:'בננות'},{id:100020,name:'תפוזים'},{id:100030,name:'קלמנטינות'},
+  {id:100040,name:'לימונים'},{id:100050,name:'אבוקדו'},{id:100060,name:'ענבים'},{id:100070,name:'אבטיח'},
+  {id:100080,name:'מלון'},{id:100090,name:'אגסים'},{id:100100,name:'אפרסקים'},{id:100110,name:'נקטרינות'},
+  {id:100120,name:'שזיפים'},{id:100130,name:'מנגו'},{id:100140,name:'קיווי'},{id:100150,name:'אננס'},
+  {id:100160,name:'תמרים'},
+  /* ירקות */
+  {id:110000,name:'עגבניות'},{id:110005,name:'עגבניות שרי'},{id:110010,name:'מלפפונים'},{id:110020,name:'פלפל אדום'},{id:110030,name:'גמבה בצבעים'},
+  {id:110040,name:'בצל יבש'},{id:110050,name:'שום'},{id:110060,name:'תפוחי אדמה'},{id:110070,name:'בטטה'},
+  {id:110080,name:'גזר'},{id:110090,name:'קישואים'},{id:110100,name:'חציל'},{id:110110,name:'כרוב (לבן/סגול)'},
+  {id:110120,name:'סלרי'},{id:110130,name:'דלעת'},{id:110140,name:'תירס טרי'},{id:110150,name:'פטריות'},
+  {id:110160,name:'בצל סגול'},{id:110170,name:'קולרבי'},
+  /* עלים */
+  {id:120000,name:'חסה'},{id:120010,name:'בצל ירוק'},{id:120020,name:'פטרוזיליה'},{id:120030,name:'כוסברה'},
+  {id:120040,name:'שמיר'},{id:120050,name:'נענע'},{id:120060,name:'בזיליקום'},{id:120070,name:'רוקט'},
+  /* מאפים */
+  {id:130000,name:'לחם פרוס'},{id:130010,name:'לחמניות'},{id:130020,name:'פיתות'},
+  /* עוגיות / חטיפים מתוקים */
+  {id:140000,name:'עוגיות'},{id:140010,name:'ופלים'},{id:140020,name:'ביסקוויטים'},{id:140030,name:'בייגלה'},
+  {id:140040,name:'קורנפלקס'},{id:140050,name:'קרקרים'},{id:140060,name:'פריכיות אורז'},
+  /* ממתקים */
+  {id:150000,name:'תפוציפס'},{id:150010,name:'ביסלי'},{id:150020,name:'במבה'},{id:150030,name:'במבה לאביטל'},
+  {id:150040,name:'פופקורן'},{id:150050,name:'פרינגלס'},{id:150060,name:'חטיפי אנרגיה/גרנולה'},
+  {id:150070,name:'גרעינים'},{id:150080,name:'בוטנים'},
+  /* מתוק */
+  {id:160000,name:'סוכריות'},{id:160010,name:'מסטיקים'},{id:160020,name:'שוקולד'},
+  /* חלבי */
+  {id:170000,name:'חלב'},{id:170010,name:'קוטג\''},{id:170020,name:'גבינה לבנה'},{id:170030,name:'גבינה צהובה'},
+  {id:170040,name:'גבינת שמנת'},{id:170050,name:'יוגורט'},{id:170070,name:'שמנת מתוקה'},
+  {id:170080,name:'חמאה'},{id:170090,name:'ביצים'},{id:170100,name:'לבן/גילה'},{id:170110,name:'מוצרלה'},
+  {id:170120,name:'גבינה בולגרית'},{id:170130,name:'מעדנים'},{id:170140,name:'מעדני תאומים'},
+  {id:170150,name:'חלב פרווה'},{id:170160,name:'שמנת צמחית'},
+  /* בשר ודגים */
+  {id:180000,name:'חזה עוף'},{id:180010,name:'כרעיים'},{id:180020,name:'שוקיים'},{id:180030,name:'כנפיים'},
+  {id:180040,name:'כבד'},{id:180050,name:'שניצלים'},{id:180060,name:'בשר טחון'},{id:180070,name:'נקניקיות'},
+  {id:180080,name:'קבבים'},{id:180090,name:'המבורגר'},{id:180100,name:'בשר'},{id:180110,name:'דג סלמון'},
+  {id:180120,name:'דג מושט'},{id:180130,name:'פרגית'},{id:180140,name:'אנטריקוט'},
+  {id:180150,name:'פסטרמה'},{id:180160,name:'דג מעושן'},
+  /* קפואים */
+  {id:190000,name:'אפונה קפואה'},{id:190010,name:'שעועית ירוקה קפואה'},{id:190020,name:'פיצה קפואה'},
+  {id:190030,name:'בורקס קפוא'},{id:190040,name:'גלידה'},{id:190050,name:'תותים קפואים'},
+  {id:190060,name:'ברוקולי קפוא'},{id:190070,name:'כרובית קפואה'},{id:190080,name:'מנגו קפוא'},
+  {id:190090,name:'אננס קפוא'},{id:190100,name:'חמוציות קפואות'},{id:190110,name:'שום קפוא לבישול'},
+  {id:190120,name:'בזיליקום קפוא לבישול'},{id:190130,name:'פטרוזיליה קפואה לבישול'},
+  {id:190140,name:'פסטו קפוא לבישול'},{id:190150,name:'מלאווח'},{id:190160,name:'בצק עלים'},
+  {id:190170,name:'בצק פילו'},{id:190180,name:'פירות יער'},
+  /* חד פעמי */
+  {id:200000,name:'כוסות חד פעמיות'},{id:200010,name:'כוסות לשתייה חמה'},{id:200020,name:'צלחות חד פעמיות'},
+  {id:200030,name:'צלחות עמוקות'},{id:200040,name:'מפיות לשבת'},{id:200050,name:'מפת שולחן'},
+  {id:200060,name:'שקיות לאוכל'},{id:200061,name:'שקיות גדולות לאוכל'},{id:200070,name:'נייר אפייה'},{id:200080,name:'נייר כסף'},
+  {id:200090,name:'ניילון נצמד'},{id:200100,name:'קיסמי שיניים'},{id:200110,name:'שיפודים'},{id:200120,name:'פחמים'},
+  {id:200130,name:'תבניות אינגליש קייק'},{id:200140,name:'תבניות קטנות'},{id:200150,name:'תבניות בינוניות'},{id:200160,name:'תבניות גדולות'},
+  {id:200170,name:'תבניות עגולות בינוניות'},{id:200180,name:'תבניות עגולות גדולות'},{id:200190,name:'מכסה לתבניות קטנות'},
+  {id:200200,name:'קפקייקס חד פעמי'},{id:200210,name:'תבניות קפקייקס'},
+  /* שימורים */
+  {id:210000,name:'זיתים בשימורים'},{id:210010,name:'תירס בשימורים'},{id:210020,name:'פטריות בשימורים'},
+  {id:210030,name:'טונה בשימורים'},{id:210040,name:'טונה ממרח'},{id:210050,name:'אפונה בשימורים'},
+  {id:210060,name:'רסק עגבניות'},{id:210070,name:'פסטו'},
+  /* מוצרי נייר ותינוקות */
+  {id:220000,name:'טישו לשבת'},{id:220010,name:'טישו'},{id:220020,name:'נייר טואלט'},{id:220030,name:'טיטולים'},
+  {id:220040,name:'מגבונים'},{id:220050,name:'מטרנה'},{id:220060,name:'גרבר'},
+  /* תבלינים */
+  {id:230000,name:'מלח'},{id:230010,name:'פלפל שחור טחון'},{id:230020,name:'פלפל שחור גרוס'},
+  {id:230030,name:'צ\'ילי'},{id:230040,name:'פפריקה חריפה'},{id:230050,name:'פפריקה מתוקה'},{id:230060,name:'כמון'},
+  {id:230070,name:'כורכום'},{id:230080,name:'בהרט'},{id:230090,name:'קינמון'},{id:230100,name:'אורגנו'},
+  {id:230110,name:'טימין'},{id:230120,name:'אגוז מוסקט'},{id:230130,name:'כוסברה יבשה'},{id:230140,name:'אבקת שום'},
+  {id:230150,name:'רוזמרין'},{id:230160,name:'פקאן מסוכר'},
+  /* רטבים וממרחים */
+  {id:240000,name:'צ\'ילי מתוק'},{id:240010,name:'רוטב סויה'},{id:240020,name:'ברביקיו'},{id:240030,name:'מיץ לימון'},
+  {id:240040,name:'חרדל'},{id:240050,name:'מיונז'},{id:240060,name:'קטשופ'},{id:240070,name:'חומוס'},
+  {id:240080,name:'טחינה גולמית'},{id:240090,name:'חמאת בוטנים'},{id:240100,name:'שוקלד למריחה'},{id:240110,name:'ריבת תות'}
+  ,{id:240120,name:'לוטוס'},
+  /* ניקיון */
+  {id:250000,name:'אקונומיקה לאסלה'},{id:250010,name:'סבון כלים'},{id:250020,name:'סקוץ\' לכלים'},
+  {id:250030,name:'סקוץ\' לשבת'},{id:250040,name:'ספוג הפלא'},{id:250050,name:'מגבות נייר'},
+  {id:250060,name:'שקיות זבל'},{id:250070,name:'נוזל לרצפות'},{id:250080,name:'מטהר אוויר'},
+  {id:250090,name:'ספריי לזכוכית'},{id:250100,name:'כפפות ניקיון מידה M'},{id:250110,name:'כפפות ניקיון מידה L'},
+  {id:250120,name:'צמר פלדה'},{id:250130,name:'כריות קירצוף לניקוי קשה'},{id:250140,name:'סמרטוטים לרצפה'},
+  {id:250150,name:'נרות לשבת'},{id:250160,name:'גפרורים'},{id:250170,name:'מצית'},
+  /* כביסה */
+  {id:260000,name:'אבקת כביסה לבנה'},{id:260010,name:'אבקת כביסה צבעונית'},{id:260020,name:'אבקת כביסה לתינוקות'},
+  {id:260030,name:'מרכך כביסה'},{id:260040,name:'מרכך כביסה לתינוקות'},{id:260050,name:'מסיר כתמים לבן'},
+  {id:260060,name:'מסיר כתמים צבעוני'},{id:260070,name:'מרכך כביסה ללא בישום ליהונתן'},
+  /* טיפוח אישי */
+  {id:270000,name:'שמפו לתמר'},{id:270010,name:'שמפו ליהונתן'},{id:270020,name:'משחת שיניים לתמר'},
+  {id:270030,name:'משחת שיניים ליהונתן'},{id:270040,name:'משחת שיניים לאביטל'},{id:270050,name:'מברשות שיניים'},
+  {id:270060,name:'סבון גוף לתמר'},{id:270070,name:'דאודורנט ליהונתן'},{id:270080,name:'פדים'},
+  {id:270090,name:'70% אלכהול'},{id:270100,name:'מי פה'},{id:270110,name:'קיסמי אוזניים'},{id:270120,name:'בדי בדיקה'},
+  /* משקאות */
+  {id:290000,name:'מיץ תפוזים טבעי'},{id:290010,name:'יין לשבת'},{id:290020,name:'בירה'},
+  {id:290030,name:'מים מינרליים'},
+  /* בישול / יבש */
+  {id:300000,name:'קמח'},{id:300010,name:'שמרים'},{id:300020,name:'סוכר'},{id:300030,name:'שמן קנולה'},{id:300035,name:'מחית וניל'},
+  {id:300040,name:'שמן זית'},{id:300050,name:'שוקולית'},{id:300060,name:'דבש'},{id:300070,name:'סילאן'},
+  {id:300080,name:'טחינה'},{id:300090,name:'אורז'},{id:300100,name:'פסטה'},{id:300110,name:'ספגטי'},
+  {id:300120,name:'קפה'},{id:300130,name:'סודה לשתייה'},{id:300140,name:'אבקת אפייה'},{id:300150,name:'סוכר וניל'},
+  {id:300160,name:'תמצית וניל'},{id:300170,name:'שוקולד לאפייה'},{id:300180,name:'שוקולד צ\'יפס'},
+  {id:300190,name:'פירורי לחם'},{id:300200,name:'איטריות למרק'},{id:300210,name:'שקדי מרק'},{id:300220,name:'קוסקוס'},
+  {id:300230,name:'פתיתים'}
+];
+
+/* =========================================================
+   1ב. קטגוריות — שם לכל "קפיצת 10,000" שמתחילה קבוצה בקטלוג.
+   ========================================================= */
+const CATEGORIES = [
+  {id:100000,name:'פירות'},
+  {id:110000,name:'ירקות'},
+  {id:120000,name:'עלים'},
+  {id:130000,name:'מאפים'},
+  {id:140000,name:'עוגיות / חטיפים מתוקים'},
+  {id:150000,name:'ממתקים'},
+  {id:160000,name:'מתוק'},
+  {id:170000,name:'חלבי'},
+  {id:180000,name:'בשר ודגים'},
+  {id:190000,name:'קפואים'},
+  {id:200000,name:'חד פעמי'},
+  {id:210000,name:'שימורים'},
+  {id:220000,name:'מוצרי נייר ותינוקות'},
+  {id:230000,name:'תבלינים'},
+  {id:240000,name:'רטבים וממרחים'},
+  {id:250000,name:'ניקיון'},
+  {id:260000,name:'כביסה'},
+  {id:270000,name:'טיפוח אישי'},
+  {id:290000,name:'משקאות'},
+  {id:300000,name:'בישול / יבש'},
+];
+const STORE_PRICES_SOURCE = {store:'אושר עד בני ברק · הקישון 11', updatedAt:'22.09.2026'};
+const STORE_PRICES = {
+  100000:[10.9,'תפוח עץ גאלה',1],
+  100010:[8.9,'בננות',1],
+  100020:[7.9,'תפוז',1],
+  100030:[7.9,'קלמנטינה',1],
+  100040:[8.9,'לימון',1],
+  100050:[8.9,'אבוקדו',1],
+  100060:[19.9,'ענבים ירוקים ענבי טל',1],
+  100070:[2.9,'אבטיח',1],
+  100080:[3.9,'מלון',1],
+  100090:[12.9,'אגס',1],
+  100100:[13.9,'אפרסק',1],
+  100110:[13.9,'נקטרינה',1],
+  100120:[11.9,'שזיף אדום',1],
+  100130:[11.9,'מנגו',1],
+  100140:[29.9,'קיווי',1],
+  100150:[25.9,'אננס יחידה',0],
+  100160:[12.9,'תמר מגהול 1 ק"ג',0],
+  110000:[6.9,'עגבניה',1],
+  110005:[18.9,'עגבניות שרי',1],
+  110010:[6.9,'מלפפון',1],
+  110020:[8.9,'פלפל אדום',1],
+  110030:[8.9,'פלפל צהוב',1],
+  110040:[4.9,'בצל',1],
+  110050:[4.9,'שום 4 ראשים',0],
+  110060:[6.9,'תפוח אדמה תפזורת',1],
+  110070:[5.9,'בטטה',1],
+  110080:[3.9,'גזר',1],
+  110090:[8.9,'קישוא',1],
+  110100:[5.9,'חציל',1],
+  110110:[3.9,'כרוב לבן',1],
+  110120:[6.9,'סלרי ראש יח',0],
+  110130:[9.9,'דלעת',0],
+  110140:[6.9,'תירס',1],
+  110150:[8.9,'פטריות שמפיניון ארוז',0],
+  110160:[5.9,'בצל אדום',1],
+  120000:[6.9,'חסה ערבית גלאט',0],
+  120010:[6.9,'בצל ירוק',0],
+  120020:[5.9,'פטרוזיליה מהדרין',0],
+  120030:[5.9,'כוסברה מהדרין',0],
+  120040:[5.9,'שמיר מהדרין',0],
+  120050:[5.9,'נענע מהדרין',0],
+  120060:[6.9,'בזיליקום מהדרין',0],
+  120070:[12.9,'עלי רוקולה שטופים 25',0],
+  130000:[6.9,'לחם פרוס חן 750 גרם',0],
+  130010:[13.7,'לחמניות אצבע ברמן 10',0],
+  130020:[11.9,'פיתות ברמן 10 יח',0],
+  140000:[7.5,'עוגיות בטעם חמאה מן',0],
+  140010:[7.9,'ופל מצופה מן 10 יח',0],
+  140020:[5.9,'ביסקוויט חצי מצופה ת',0],
+  140030:[4.9,'בייגלה שטוחים מלוח מ',0],
+  140040:[7.9,'קורנפלקס נאוברנד 750',0],
+  140050:[8.9,'קרקר קלאסי אסם 250 ג',0],
+  140060:[4.9,'פריכיות אנרג\'י משולש',0],
+  150000:[3.9,'תפוציפס אקסטרא טבעי',0],
+  150010:[3.9,'ביסלי גריל 70 גרם',0],
+  150020:[3.9,'במבה 80 גרם',0],
+  150030:[3.9,'במבה 80 גרם',0],
+  150040:[12.9,'פופקורן הנמל 1.2 ק"ג',0],
+  150050:[9.9,'פרינגלס אורגינל 149',0],
+  150060:[4.9,'חטיפי גרנולה עם פירו',0],
+  150070:[19.9,'גרעיני חמניה 400 גרם',0],
+  150080:[20,'בוטנים קלויים שקדיה',0],
+  160000:[8.5,'סוכריות גומי שטיחים',0],
+  160010:[7.9,'מסטיק מאסט קול מנטה',0],
+  160020:[6.9,'שוקולד פרה חלב ללא ס',0],
+  170000:[7.2,'חלב 3% תנובה 1 ליטר',0],
+  170010:[5.9,'קוטג 5% תנובה 250 גר',0],
+  170020:[5.8,'גבינה 5% תנובה 250 ג',0],
+  170030:[19.5,'פרוסות גבינה נעם 9%',0],
+  170040:[5.9,'גבינת שמנת טבעי 18%',0],
+  170050:[3.8,'יוגורט ביו דנונה 3%',0],
+  170070:[7.9,'שמנת מתוקה להקצפה 32',0],
+  170080:[8.9,'חמאה תנובה 200 גרם ה',0],
+  170090:[19.6,'ביצים 18 יח\' בינוני',0],
+  170100:[1.76,'גיל תנובה 200 מ"ל',0],
+  170110:[17.9,'גבינת מוצרלה 22% גד',0],
+  170120:[21.9,'גבינה בולגרית 5% גד',0],
+  170130:[3,'מילקי שוקולד 133 גרם',0],
+  170140:[1.9,'תאומים מעדן גבינה עם',0],
+  170150:[9.9,'משקה סויה אלטרנטיב 1',0],
+  170160:[7.9,'קצפת צמחית במתיקות מ',0],
+  180000:[39.9,'חזה עוף טרי עטרה',1],
+  180010:[34.9,'כרעיים עוף טרי עטרה',1],
+  180020:[36.9,'שוקיים עוף טרי עטרה',1],
+  180030:[15.9,'כנפיים עוף טרי עטרה',1],
+  180040:[34.9,'כבד עוף טרי עטרה',1],
+  180050:[46.9,'שניצל עוף טרי עטרה',1],
+  180060:[44.9,'בקר טחון 500 גרם אחד',0],
+  180070:[23.9,'נקניקיות עוף קראנץ\'',0],
+  180080:[24.9,'קבב בקר הקר 500 גרם',0],
+  180090:[24.9,'המבורגר הקר 500 גרם',0],
+  180100:[59.9,'בשר אדום טרי עטרה',1],
+  180110:[89.9,'פילה סלמון טרי אושר',1],
+  180120:[39.9,'פילה אמנון טרי אושר',0],
+  180130:[74.9,'פרגית עוף טרי עטרה',1],
+  180140:[49.9,'סטייק אנטריקוט 100%',0],
+  180150:[18.9,'פסטרמה הודו זוגלובק',0],
+  180160:[19.9,'סלמון מעושן סטרלינג',0],
+  190000:[9.9,'אפונה אינדירה 1 ק"ג',0],
+  190010:[15.9,'שעועית ירוקה ערוגות',0],
+  190020:[27.9,'פיצה מרגריטה איטלקית',0],
+  190030:[15.9,'בורקס תפוא זוגלובק 8',0],
+  190040:[21.9,'גלידה קרמיסימו וניל',0],
+  190050:[12.9,'תות שדה קפוא בסט פרו',0],
+  190060:[14.9,'פרחי ברוקולי קפואים',0],
+  190070:[14.9,'פרחי כרובית מוקפאים',0],
+  190080:[16.9,'מנגו קוביות קפוא שדה',0],
+  190090:[16.9,'אננס קוביות קפוא שדה',0],
+  190110:[9.9,'שום קצוץ קפוא דורות',0],
+  190120:[9.5,'בזיליקום קצוץ דורות',0],
+  190130:[9.5,'פטרוזיליה קצוצה דורו',0],
+  190140:[10.9,'רוטב פסטו דורות 160',0],
+  190150:[9.9,'מלוואח אלפא 700 גרם',0],
+  190160:[14.9,'בצק עלים זוגלובק 1 ק',0],
+  190170:[16.9,'בצק פילו ש.האופים 50',0],
+  190180:[19.9,'מיקס פירות שדה קפוא',0],
+  200000:[5.9,'כוסות יהלום 250 מ"ל',0],
+  200010:[1.9,'כוסות קרטון דגם דבש',0],
+  200020:[12.9,'צלחות גדולות לפיד 1',0],
+  200030:[19.9,'צלחות עמוקות לבן גול',0],
+  200040:[5.9,'מפיות טאצ 150 יח\'',0],
+  200050:[9.9,'מפות ניילון עבות הנמ',0],
+  200060:[2.8,'שקיות אוכל הנמל 200',0],
+  200061:[6.9,'שקיות הקפאה הנמל 200',0],
+  200070:[9.9,'נייר אפיה הנמל קשת י',0],
+  200080:[24.9,'נייר אלומיניום נשלף',0],
+  200090:[34.9,'ניילון נצמד 231 מטר',0],
+  200100:[2.7,'קיסמי שיניים הנמל 50',0],
+  200110:[2.5,'שיפודים 100 יח',0],
+  200120:[14.9,'פחם למנגל 3 ק"ג אושר',0],
+  200130:[19.9,'תבניות ח"פ אינגליש א',0],
+  200140:[6.9,'תבניות אישיות לאפיה',0],
+  200150:[19.9,'תבניות ח"פ בינוניות',0],
+  200160:[19.9,'תבניות ח"פ גדולות קש',0],
+  200170:[19.9,'תבניות ח"פ עגול קשת',0],
+  200180:[19.9,'תבניות ח"פ עגול קשת',0],
+  200190:[5.9,'מכסים לתבניות קטנות',0],
+  200200:[6.9,'מאפינס צבעוני 200 יח',0],
+  200210:[9.9,'תבניות מאפינס קשת 72',0],
+  210000:[12.5,'זית חרוזית בני דרום',0],
+  210010:[2.9,'תירס גרעינים בסט קור',0],
+  210020:[4.5,'פטריות חתוכות טעמן 4',0],
+  210030:[14.9,'טונה בשמן טעמן 4*140',0],
+  210040:[17.9,'ממרח טונה ס.ק 3*160',0],
+  210060:[2.2,'רוטב עגבניות מרוכז מ',0],
+  210070:[10.9,'רוטב פסטו דורות 160',0],
+  220000:[14.9,'טישו  קשת 6*140 יח',0],
+  220010:[9.9,'טישו קלינקס 3*90 יח',0],
+  220020:[29.9,'נייר טואלט לבן סופט',0],
+  220030:[29.9,'חיתולי טיטולים פרימי',0],
+  220040:[15.9,'מגבונים קשת ללא בישו',0],
+  220050:[54.9,'מטרנה מהדרין שלב 1 7',0],
+  230000:[3.9,'מלח שולחן הים האדום',0],
+  230010:[8.9,'פלפל שחור מיה 70 גרם',0],
+  230020:[6.9,'פלפל שחור גרוס מיה 7',0],
+  230030:[11.9,'צ\'ילי בשקית מיה 100',0],
+  230040:[5.8,'פפריקה חריפה מיה 80',0],
+  230050:[5.8,'פפריקה מתוקה מיה 80',0],
+  230060:[8.5,'כמון מיה 80 גרם',0],
+  230070:[5.8,'כורכום מיה 80 גרם',0],
+  230080:[16.9,'בהרט לקובה פרג 100 ג',0],
+  230090:[5.8,'קינמון מיה 80 גרם',0],
+  230100:[5.8,'אורגנו מיה 35 גרם',0],
+  230110:[5.9,'טימין יח',0],
+  230120:[16.9,'אגוז מוסקט טחון פרג',0],
+  230130:[19.9,'כוסברה פרג 60 גרם',0],
+  230140:[7.9,'אבקת שום מיה 80 גרם',0],
+  230150:[5.9,'רוזמרין יח',0],
+  230160:[22.9,'פקאן סיני מיה 200 גר',0],
+  240000:[4.9,'רוטב צ\'ילי מתוק בני',0],
+  240010:[4.9,'רוטב סויה גליקס 300',0],
+  240020:[11.7,'קטשופ לחיץ ברביקיו א',0],
+  240030:[7.9,'מיץ לימון מיה 500 מ"',0],
+  240040:[5.9,'חרדל תלמה 250 גרם',0],
+  240050:[9.9,'מיונז תלמה 500 גרם',0],
+  240060:[10.9,'קטשופ לחיץ אסם 750 ג',0],
+  240070:[4.9,'חומוס אחלה 400 גרם',0],
+  240080:[21.9,'טחינה אחוה 1 ק"ג',0],
+  240090:[11.9,'חמאת בוטנים קלאסית ט',0],
+  240100:[17.9,'ממרח בטעם שוקולד חלב',0],
+  240110:[11.7,'קונפיטורה תות מיה 34',0],
+  240120:[17.9,'ממרח עוגיות לוטוס 40',0],
+  250000:[6.9,'אקונומיקה מגיק סמיכה',0],
+  250010:[14.9,'נוזל כלים פיירי לימו',0],
+  250020:[10.9,'ספוגיות לניקוי קשת 1',0],
+  250030:[10.9,'ספוגיות לניקוי קשת 1',0],
+  250040:[9.9,'ספוג הפלא סנו סושי 6',0],
+  250050:[23.9,'מגבות נייר קשת 8 גלי',0],
+  250060:[11.9,'שקיות אשפה עם ידיות',0],
+  250070:[10.9,'נוזל רצפות מגיק סחלב',0],
+  250080:[4.9,'מטהר מגיק לימון 300',0],
+  250090:[5.5,'תרסיס מגיק חלונות 1',0],
+  250100:[8.9,'כפפות אלוורה M סנו ס',0],
+  250110:[8.9,'כפפות אלוורה L סנו ס',0],
+  250120:[2.9,'צמר פלדה הנמל 100 גר',0],
+  250130:[9.5,'כריות קרצוף סנו סושי',0],
+  250140:[9.9,'מטלית רצפה מיקרופייב',0],
+  250150:[12.9,'נרות צבעוני 6 שעות ה',0],
+  250160:[2.8,'גפרורים 10 יח',0],
+  250170:[9.9,'מצית מתכוננת',0],
+  260000:[39.9,'אבקת אריאל שושן צחור',0],
+  260010:[39.9,'אבקת אריאל קולור 4.5',0],
+  260020:[38.9,'אבקת תינוקלין 3 ק"ג',0],
+  260030:[14.9,'מרכך כביסה כחול 4 לי',0],
+  260040:[9.9,'מרכך בדין אקסטרא ביי',0],
+  260050:[19.9,'סופר מסיר כתמים KH7',0],
+  260060:[19.9,'סופר מסיר כתמים KH7',0],
+  260070:[14.9,'מרכך כביסה לבן 4 ליט',0],
+  270000:[6.9,'שמפו דאב לשיער מלא ל',0],
+  270010:[5.9,'שמפו הוואי מטפח לשיע',0],
+  270020:[11.9,'משחת קולגייט לילדים',0],
+  270030:[16.9,'משחת אלמקס 100 מ"ל',0],
+  270040:[7.5,'משחת אורביטול ילדים',0],
+  270050:[14.9,'מברשת אורביטול 6 יח',0],
+  270060:[17.9,'תחליב רחצה דאב זוהר',0],
+  270070:[14.9,'דאו ספיד סטיק רגולר',0],
+  270080:[12.9,'פדים להסרת איפור הנמ',0],
+  270090:[11.9,'אלכוהול אריסטוקרט 70',0],
+  270100:[19.9,'מי פה אלמקס 400 מ"ל',0],
+  270110:[12.9,'צמרוני אוזניים קיו ט',0],
+  270120:[14.9,'בדי בדיקה טהרה 3*20',0],
+  290000:[23.9,'מיץ תפוזים  סחוט 100',0],
+  290010:[9.9,'יין טופז מתוק 750 מ"',0],
+  290020:[7.9,'בירה גולדסטאר פחית 4',0],
+  290030:[14.9,'מים נביעות 6*1.5 ליט',0],
+  300000:[4.9,'קמח לבן מנופה הנחתום',0],
+  300010:[12.9,'שמרים יבשים מיה 500',0],
+  300020:[4.9,'סוכר סוגת 1 ק"ג',0],
+  300030:[6.9,'שמן קנולה אלומות 1 ל',0],
+  300040:[12.9,'שמן זית כתית ספרדי ט',0],
+  300050:[14.9,'שוקולית 500 גרם',0],
+  300060:[19.9,'דבש דרומה 500 גרם',0],
+  300070:[14.9,'סילאן טבעי שקדיה 900',0],
+  300080:[21.9,'טחינה אחוה 1 ק"ג',0],
+  300090:[11.5,'אורז פרסי סוגת 1 ק"ג',0],
+  300100:[2.9,'פסטה פנה ריגטה מונו',0],
+  300110:[4.9,'ספגטי אסם 500 גרם',0],
+  300120:[24.9,'קפה נמס 200 גרם',0],
+  300130:[6.9,'סודה לשתייה הנמל 250',0],
+  300140:[1.9,'אבקת אפיה מיה 10 יח',0],
+  300150:[1.9,'סוכר וניל מיה 10 יח',0],
+  300160:[8.9,'תמצית בטעם וניל הנמל',0],
+  300170:[7.9,'שוקולד פרה מריר 100',0],
+  300180:[14.9,'שוקולד ציפס מיה 200',0],
+  300190:[9.9,'פירורי לחם הנמל 1 ק"',0],
+  300200:[5.8,'אטריות דקות אסם 400',0],
+  300210:[4.9,'שקדי מרק משובח כל"פ',0],
+  300220:[4.5,'קוסקוס דק מזון 350 ג',0],
+  300230:[4.9,'פתיתים טבעות אסם 500',0]
+};
+
+const categoryIdOf = id => Math.floor(Number(id) / 10000) * 10000;
+const categoryNameOf = id => {
+  const c = CATEGORIES.find(c => c.id === categoryIdOf(id));
+  return c ? c.name : 'שונות';
+};
+
+/* =========================================================
+   2. אחסון — localStorage עם נפילה לזיכרון אם הוא חסום
+   ========================================================= */
+const store = (() => {
+  let ok = true, mem = {};
+  try { localStorage.setItem('__t','1'); localStorage.removeItem('__t'); } catch(e){ ok = false; }
+  return {
+    get(k){ try { return ok ? localStorage.getItem(k) : (mem[k] ?? null); } catch(e){ return mem[k] ?? null; } },
+    set(k,v){ try { ok ? localStorage.setItem(k,v) : (mem[k]=v); } catch(e){ mem[k]=v; } },
+    available: ok
+  };
+})();
+
+const K_CART='maslul.cart', K_CHECK='maslul.checked', K_EXTRA='maslul.extra', K_RANK='maslul.rank', K_PRICE='maslul.prices';
+
+const readJSON = (k, fb) => { try { return JSON.parse(store.get(k)) ?? fb; } catch(e){ return fb; } };
+
+let cart    = readJSON(K_CART, {});    // { id: qty }
+let checked = readJSON(K_CHECK, {});   // { id: true }
+let extra   = readJSON(K_EXTRA, {});   // מוצרים שנוספו ידנית או הגיעו מקובץ ולא קיימים בקטלוג: { id: name }
+let rank    = readJSON(K_RANK, {});    // דריגה מותאמת אישית לסידור מחדש בתוך קטגוריה: { id: rankNumber }
+let customPrices = readJSON(K_PRICE, {});
+let order   = [];                       // סדר ההוספה לתצוגת העגלה
+
+const persist = () => {
+  store.set(K_CART, JSON.stringify(cart));
+  store.set(K_CHECK, JSON.stringify(checked));
+  store.set(K_EXTRA, JSON.stringify(extra));
+  store.set(K_RANK, JSON.stringify(rank));
+  store.set(K_PRICE, JSON.stringify(customPrices));
+};
+
+const storePriceOf = id => STORE_PRICES[id] ? {price:STORE_PRICES[id][0], label:STORE_PRICES[id][1], isPerKg:STORE_PRICES[id][2] === 1} : null;
+const hasCustomPrice = id => Number.isFinite(customPrices[id]);
+const priceOf = id => hasCustomPrice(id) ? customPrices[id] : (storePriceOf(id) ? storePriceOf(id).price : null);
+const isPerKg = id => !hasCustomPrice(id) && !!(storePriceOf(id) && storePriceOf(id).isPerKg);
+const lineTotalOf = id => priceOf(id) === null ? null : priceOf(id) * (cart[id] || 0);
+const formatMoney = n => '₪' + (Math.round(n * 100) / 100).toFixed(2);
+const priceUnitLabel = id => isPerKg(id) ? 'לק״ג' : 'ליח׳';
+const parsePrice = raw => {
+  const n = parseFloat(String(raw).replace(',', '.'));
+  return Number.isFinite(n) && n >= 0 && n < 100000 ? Math.round(n * 100) / 100 : null;
+};
+
+function cartSummary(ids){
+  const priced = ids.filter(id => priceOf(id) !== null);
+  return {
+    total: priced.reduce((sum, id) => sum + lineTotalOf(id), 0),
+    collected: priced.filter(id => checked[id]).reduce((sum, id) => sum + lineTotalOf(id), 0),
+    unpricedCount: ids.length - priced.length,
+    hasWeighted: ids.some(isPerKg)
+  };
+}
+
+const nameOf = id => {
+  const item = CATALOG.find(i => i.id === Number(id));
+  return item ? item.name : (extra[id] || ('פריט ' + id));
+};
+const rankOf = id => (rank[id] !== undefined ? rank[id] : Number(id));
+const allIds = () => Object.keys(cart).map(Number);
+const mergedList = () => CATALOG.concat(Object.keys(extra).map(id => ({id:Number(id), name:extra[id]})));
+
+// סדר ההוספה משוחזר בעליית האפליקציה לפי סדר המפתחות השמורים
+order = Object.keys(cart).map(Number);
+
+/* =========================================================
+   3. עזרים כלליים
+   ========================================================= */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+let toastTimer;
+function toast(msg){
+  const box = $('#toastBox');
+  box.textContent = msg;
+  $('#toast').classList.remove('hidden');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => $('#toast').classList.add('hidden'), 2600);
+}
+
+function openModal(el){ el.classList.remove('hidden'); el.classList.add('flex'); }
+function closeModal(el){ el.classList.add('hidden'); el.classList.remove('flex'); }
+
+/* =========================================================
+   4. ניווט בין לשוניות
+   ========================================================= */
+let view = 'catalog';
+function setView(v){
+  view = v;
+  ['catalog','cart','shop'].forEach(name => {
+    $('#view-' + name).classList.toggle('hidden', name !== v);
+  });
+  document.querySelectorAll('.tab').forEach(t => {
+    const on = t.dataset.view === v;
+    t.style.background = on ? '#FFFFFF' : 'transparent';
+    t.style.color = on ? 'var(--ink)' : '#9FB3A3';
+    t.setAttribute('aria-selected', on ? 'true' : 'false');
+  });
+  if (v === 'cart') renderCart();
+  if (v === 'shop') renderShop();
+  window.scrollTo({top:0});
+}
+document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => setView(t.dataset.view)));
+document.querySelectorAll('[data-goto]').forEach(b => b.addEventListener('click', () => setView(b.dataset.goto)));
+
+/* =========================================================
+   5. רשימת המוצרים — מאורגנת לפי קטגוריות, עם סינון וסידור מחדש
+   ========================================================= */
+let categoryFilter = null;   // null = הכול, אחרת מזהה קטגוריה
+
+function presentCategories(merged){
+  const idsPresent = new Set(merged.map(i => categoryIdOf(i.id)));
+  const known = CATEGORIES.filter(c => idsPresent.has(c.id));
+  const misc = [...idsPresent]
+    .filter(cid => !CATEGORIES.some(c => c.id === cid))
+    .sort((a,b) => a - b)
+    .map(cid => ({id:cid, name:'שונות'}));
+  return known.concat(misc);
+}
+
+function tileHTML(i){
+  const inCart = cart[i.id];
+  return `<button class="cat-item chip text-right rounded-2xl px-3 py-3 border bg-white flex items-center justify-between gap-2"
+           data-id="${i.id}" style="border-color:${inCart ? 'var(--leaf)' : 'var(--line)'}">
+      <span class="text-sm font-semibold leading-tight">${esc(i.name)}</span>
+      ${inCart ? `<span class="num text-xs rounded-lg px-1.5 py-0.5" style="background:var(--leaf-tint);color:var(--leaf-dark)">${inCart}</span>` : ''}
+    </button>`;
+}
+function bindTiles(){
+  document.querySelectorAll('.cat-item').forEach(b =>
+    b.addEventListener('click', () => openQty(Number(b.dataset.id)))
+  );
+}
+
+function categorySectionHTML(cat, items){
+  return `
+    <div class="cat-section">
+      <button class="cat-header chip w-full flex items-center justify-between" data-cat="${cat.id}">
+        <h3 class="display text-base">${esc(cat.name)}</h3>
+        <span class="text-xs" style="color:var(--ink-soft)">${items.length} מוצרים ›</span>
+      </button>
+      <div class="mt-2 grid grid-cols-2 sm:grid-cols-3 gap-2">
+        ${items.map(tileHTML).join('')}
+      </div>
+    </div>`;
+}
+function bindSections(){
+  document.querySelectorAll('.cat-header').forEach(h =>
+    h.addEventListener('click', () => { categoryFilter = Number(h.dataset.cat); renderCatalog(); })
+  );
+  bindTiles();
+}
+
+function categoryListHTML(cat, items){
+  return `
+    <div class="cat-section">
+      <div class="flex items-center justify-between gap-2">
+        <h3 class="display text-lg">${esc(cat.name)}</h3>
+        <button class="back-all-btn chip rounded-xl px-3 py-1.5 text-xs font-bold border bg-white shrink-0" style="border-color:var(--line)">כל הקטגוריות</button>
+      </div>
+      <p class="mt-1 text-xs" style="color:var(--ink-soft)">לחצו על החצים כדי לשנות את סדר ההליכה בחנות.</p>
+      <div class="mt-3 space-y-2">
+        ${items.map((it, idx) => `
+          <div class="rounded-2xl bg-white border p-2 flex items-center gap-2" style="border-color:${cart[it.id] ? 'var(--leaf)' : 'var(--line)'}">
+            <div class="flex flex-col gap-0.5">
+              <button class="ord-up chip w-7 h-7 rounded-lg text-sm bg-white border" data-id="${it.id}" style="border-color:var(--line)${idx===0 ? ';opacity:.3' : ''}" ${idx===0 ? 'disabled' : ''} aria-label="הזזה למעלה">▲</button>
+              <button class="ord-down chip w-7 h-7 rounded-lg text-sm bg-white border" data-id="${it.id}" style="border-color:var(--line)${idx===items.length-1 ? ';opacity:.3' : ''}" ${idx===items.length-1 ? 'disabled' : ''} aria-label="הזזה למטה">▼</button>
+            </div>
+            <button class="cat-item-row flex-1 text-right flex items-center justify-between gap-2" data-id="${it.id}">
+              <span class="text-sm font-semibold">${esc(it.name)}</span>
+              ${cart[it.id] ? `<span class="num text-xs rounded-lg px-1.5 py-0.5" style="background:var(--leaf-tint);color:var(--leaf-dark)">${cart[it.id]}</span>` : ''}
+            </button>
+            ${extra[it.id] !== undefined ? `<button class="cat-item-del chip w-8 h-8 rounded-lg text-base shrink-0" data-id="${it.id}" style="background:#FBEAE7;color:#A33A2B" aria-label="מחיקת מוצר">×</button>` : ''}
+          </div>`).join('')}
+      </div>
+    </div>`;
+}
+function bindCategoryList(){
+  document.querySelectorAll('.cat-item-row').forEach(b => b.addEventListener('click', () => openQty(Number(b.dataset.id))));
+  document.querySelectorAll('.ord-up').forEach(b => b.addEventListener('click', () => moveItem(Number(b.dataset.id), -1)));
+  document.querySelectorAll('.ord-down').forEach(b => b.addEventListener('click', () => moveItem(Number(b.dataset.id), 1)));
+  document.querySelectorAll('.cat-item-del').forEach(b => b.addEventListener('click', () => deleteCustomItem(Number(b.dataset.id))));
+  document.querySelectorAll('.back-all-btn').forEach(b => b.addEventListener('click', () => { categoryFilter = null; renderCatalog(); }));
+}
+
+function renderCategoryChips(merged){
+  const cats = presentCategories(merged);
+  const chipStyle = on => on
+    ? 'background:var(--leaf);color:#fff;border-color:var(--leaf)'
+    : 'background:#fff;color:var(--ink);border-color:var(--line)';
+  const chips = [`<button class="cat-chip chip shrink-0 rounded-xl px-3 py-1.5 text-xs font-bold border" data-cat="" style="${chipStyle(categoryFilter===null)}">הכל</button>`]
+    .concat(cats.map(c => `<button class="cat-chip chip shrink-0 rounded-xl px-3 py-1.5 text-xs font-bold border" data-cat="${c.id}" style="${chipStyle(categoryFilter===c.id)}">${esc(c.name)}</button>`));
+  $('#categoryChips').innerHTML = chips.join('');
+  document.querySelectorAll('.cat-chip').forEach(b => b.addEventListener('click', () => {
+    categoryFilter = b.dataset.cat === '' ? null : Number(b.dataset.cat);
+    renderCatalog();
+  }));
+}
+
+function moveItem(id, dir){
+  const catId = categoryIdOf(id);
+  const items = mergedList()
+    .filter(i => categoryIdOf(i.id) === catId)
+    .sort((a,b) => rankOf(a.id) - rankOf(b.id));
+  const idx = items.findIndex(i => i.id === id);
+  const swapIdx = idx + dir;
+  if (idx === -1 || swapIdx < 0 || swapIdx >= items.length) return;
+  const a = items[idx], b = items[swapIdx];
+  const ra = rankOf(a.id), rb = rankOf(b.id);
+  rank[a.id] = rb; rank[b.id] = ra;
+  persist();
+  renderCatalog();
+}
+
+function deleteCustomItem(id){
+  if (extra[id] === undefined) return;
+  if (!confirm(`למחוק את "${nameOf(id)}" מהרשימה?`)) return;
+  delete extra[id]; delete cart[id]; delete checked[id]; delete rank[id]; delete customPrices[id];
+  order = order.filter(x => x !== id);
+  persist();
+  renderCatalog(); updateBadge();
+  toast('המוצר נמחק');
+}
+
+function renderCatalog(){
+  const q = $('#search').value.trim();
+  const merged = mergedList();
+
+  renderCategoryChips(merged);
+
+  if (q) {
+    let list = merged.filter(i => i.name.includes(q));
+    if (categoryFilter !== null) list = list.filter(i => categoryIdOf(i.id) === categoryFilter);
+    list.sort((a,b) => rankOf(a.id) - rankOf(b.id));
+
+    $('#catalogEmpty').classList.toggle('hidden', list.length > 0);
+    $('#categorySections').classList.add('hidden');
+    $('#catalogGrid').classList.remove('hidden');
+    $('#catalogGrid').innerHTML = list.map(tileHTML).join('');
+    bindTiles();
+    return;
+  }
+
+  $('#catalogEmpty').classList.add('hidden');
+  $('#catalogGrid').classList.add('hidden');
+  $('#categorySections').classList.remove('hidden');
+
+  if (categoryFilter !== null) {
+    const cat = CATEGORIES.find(c => c.id === categoryFilter) || {id:categoryFilter, name:'שונות'};
+    const items = merged.filter(i => categoryIdOf(i.id) === categoryFilter).sort((a,b) => rankOf(a.id) - rankOf(b.id));
+    $('#categorySections').innerHTML = categoryListHTML(cat, items);
+    bindCategoryList();
+  } else {
+    const cats = presentCategories(merged);
+    $('#categorySections').innerHTML = cats.map(cat => {
+      const items = merged.filter(i => categoryIdOf(i.id) === cat.id).sort((a,b) => rankOf(a.id) - rankOf(b.id));
+      return categorySectionHTML(cat, items);
+    }).join('');
+    bindSections();
+  }
+}
+$('#search').addEventListener('input', renderCatalog);
+
+/* =========================================================
+   5ב. הוספת מוצר חדש
+   ========================================================= */
+let newItemCategoryId = CATEGORIES[0].id;
+function renderNewItemCategoryPicker(){
+  $('#newItemCategoryPicker').innerHTML = CATEGORIES.map(c => `
+    <button type="button" class="new-item-cat chip shrink-0 rounded-xl px-3 py-1.5 text-xs font-bold border" data-cat="${c.id}"
+      style="${c.id===newItemCategoryId ? 'background:var(--leaf);color:#fff;border-color:var(--leaf)' : 'background:#fff;color:var(--ink);border-color:var(--line)'}">${esc(c.name)}</button>`).join('');
+  document.querySelectorAll('.new-item-cat').forEach(b => b.addEventListener('click', () => {
+    newItemCategoryId = Number(b.dataset.cat);
+    renderNewItemCategoryPicker();
+  }));
+}
+$('#addItemBtn').addEventListener('click', () => {
+  newItemCategoryId = categoryFilter !== null ? categoryFilter : CATEGORIES[0].id;
+  renderNewItemCategoryPicker();
+  $('#newItemName').value = '';
+  openModal($('#addItemModal'));
+  setTimeout(() => $('#newItemName').focus(), 50);
+});
+$('#newItemCancel').addEventListener('click', () => closeModal($('#addItemModal')));
+$('#addItemModal').addEventListener('click', e => { if (e.target === $('#addItemModal')) closeModal($('#addItemModal')); });
+$('#newItemName').addEventListener('keydown', e => { if (e.key === 'Enter') $('#newItemConfirm').click(); });
+$('#newItemConfirm').addEventListener('click', () => {
+  const name = $('#newItemName').value.trim();
+  if (!name) { toast('נא להזין שם מוצר'); return; }
+  const catId = newItemCategoryId;
+  const inCat = mergedList().filter(i => categoryIdOf(i.id) === catId);
+  const maxId = inCat.length ? Math.max(...inCat.map(i => i.id)) : catId;
+  const newId = Math.max(maxId, catId) + 10;
+  extra[newId] = name;
+  persist();
+  closeModal($('#addItemModal'));
+  categoryFilter = catId;
+  renderCatalog(); updateBadge();
+  toast(`"${name}" נוסף לרשימה`);
+});
+
+/* =========================================================
+   6. מודאל כמות
+   ========================================================= */
+let qtyId = null;
+function openQty(id){
+  qtyId = id;
+  $('#qtyTitle').textContent = nameOf(id);
+  $('#qtyInput').value = cart[id] || 1;
+  $('#qtyConfirm').textContent = cart[id] ? 'עדכון' : 'הוספה לעגלה';
+  renderQtyPrice(id);
+  openModal($('#qtyModal'));
+  setTimeout(() => $('#qtyInput').focus(), 50);
+}
+const clampQty = () => {
+  let v = parseInt($('#qtyInput').value, 10);
+  if (isNaN(v) || v < 1) v = 1;
+  if (v > 999) v = 999;
+  $('#qtyInput').value = v;
+  return v;
+};
+$('#qtyMinus').addEventListener('click', () => { $('#qtyInput').value = Math.max(1, clampQty() - 1); });
+$('#qtyPlus').addEventListener('click', () => { $('#qtyInput').value = Math.min(999, clampQty() + 1); });
+document.querySelectorAll('.qty-quick').forEach(b =>
+  b.addEventListener('click', () => { $('#qtyInput').value = b.dataset.q; })
+);
+$('#qtyCancel').addEventListener('click', () => closeModal($('#qtyModal')));
+$('#qtyModal').addEventListener('click', e => { if (e.target === $('#qtyModal')) closeModal($('#qtyModal')); });
+function renderQtyPrice(id){
+  const storePrice = storePriceOf(id);
+  const price = priceOf(id);
+  $('#qtyPrice').value = price === null ? '' : price.toFixed(2);
+  $('#qtyPriceUnit').textContent = priceUnitLabel(id);
+  $('#qtyUnitHint').classList.toggle('hidden', !isPerKg(id));
+  $('#qtyPriceReset').classList.toggle('hidden', !(hasCustomPrice(id) && storePrice));
+  $('#qtyPriceSource').textContent = hasCustomPrice(id)
+    ? 'מחיר שהזנתם ידנית'
+    : storePrice
+      ? `${STORE_PRICES_SOURCE.store} · «${storePrice.label}» · עודכן ${STORE_PRICES_SOURCE.updatedAt}`
+      : 'אין מחיר מהחנות למוצר הזה. אפשר להזין ידנית.';
+}
+$('#qtyPriceReset').addEventListener('click', () => {
+  delete customPrices[qtyId];
+  persist();
+  renderQtyPrice(qtyId);
+});
+
+function savePriceFromInput(id){
+  const raw = $('#qtyPrice').value.trim();
+  const storePrice = storePriceOf(id);
+  if (!raw) { delete customPrices[id]; return true; }
+  const parsed = parsePrice(raw);
+  if (parsed === null) { toast('המחיר לא תקין'); return false; }
+  if (storePrice && !hasCustomPrice(id) && parsed === storePrice.price) return true;
+  customPrices[id] = parsed;
+  return true;
+}
+
+$('#qtyConfirm').addEventListener('click', () => {
+  const q = clampQty();
+  if (!savePriceFromInput(qtyId)) return;
+  const isNew = !cart[qtyId];
+  cart[qtyId] = q;
+  if (isNew) order.push(qtyId);
+  persist();
+  closeModal($('#qtyModal'));
+  renderCatalog(); updateBadge();
+  if (view === 'cart') renderCart();
+  toast(`${nameOf(qtyId)} · ${q} ${isNew ? 'נוסף לעגלה' : 'עודכן'}`);
+});
+
+/* =========================================================
+   7. העגלה
+   ========================================================= */
+function cartOrdered(){
+  const ids = allIds();
+  const seen = order.filter(id => cart[id] !== undefined);
+  ids.forEach(id => { if (!seen.includes(id)) seen.push(id); });
+  order = seen;
+  return seen;
+}
+
+function renderCart(){
+  const ids = cartOrdered();
+  $('#cartEmpty').classList.toggle('hidden', ids.length > 0);
+  $('#cartList').innerHTML = ids.map(id => `
+    <div class="rounded-2xl bg-white border p-3 flex items-center gap-3" style="border-color:var(--line)">
+      <button class="cart-edit flex-1 min-w-0 text-right" data-id="${id}">
+        <span class="block font-semibold text-sm">${esc(nameOf(id))}</span>
+        <span class="block text-[11px] mt-0.5" style="color:var(--ink-soft)">${priceOf(id) === null
+          ? 'אין מחיר · לחצו להזנה'
+          : `<span class="num">${formatMoney(priceOf(id))}</span> ${priceUnitLabel(id)} · <b class="num" style="color:var(--ink)">${formatMoney(lineTotalOf(id))}</b>`}</span>
+      </button>
+      <div class="flex items-center gap-1 rounded-xl p-1" style="background:var(--field)">
+        <button class="cart-dec chip w-8 h-8 rounded-lg bg-white text-lg font-bold" data-id="${id}" aria-label="פחות">−</button>
+        <span class="num w-8 text-center text-sm font-bold">${cart[id]}</span>
+        <button class="cart-inc chip w-8 h-8 rounded-lg bg-white text-lg font-bold" data-id="${id}" aria-label="עוד">+</button>
+      </div>
+      <button class="cart-del chip w-9 h-9 rounded-xl text-lg" data-id="${id}" aria-label="הסרה" style="background:#FBEAE7;color:#A33A2B">×</button>
+    </div>`).join('');
+
+  document.querySelectorAll('.cart-inc').forEach(b => b.addEventListener('click', () => changeQty(+b.dataset.id, 1)));
+  document.querySelectorAll('.cart-dec').forEach(b => b.addEventListener('click', () => changeQty(+b.dataset.id, -1)));
+  document.querySelectorAll('.cart-del').forEach(b => b.addEventListener('click', () => removeItem(+b.dataset.id)));
+  document.querySelectorAll('.cart-edit').forEach(b => b.addEventListener('click', () => openQty(+b.dataset.id)));
+  renderCartTotal(ids);
+}
+
+function totalNoteText(summary){
+  const notes = [];
+  if (summary.unpricedCount) notes.push(`${summary.unpricedCount} מוצרים בלי מחיר לא נספרו`);
+  if (summary.hasWeighted) notes.push('מוצרים במשקל מחושבים לפי ק״ג');
+  notes.push(`מחירי ${STORE_PRICES_SOURCE.store} · ${STORE_PRICES_SOURCE.updatedAt}`);
+  return notes.join(' · ');
+}
+
+function renderCartTotal(ids){
+  $('#cartTotal').classList.toggle('hidden', ids.length === 0);
+  if (!ids.length) return;
+  const summary = cartSummary(ids);
+  $('#cartTotalValue').textContent = formatMoney(summary.total);
+  $('#cartTotalNote').textContent = totalNoteText(summary);
+}
+
+function changeQty(id, d){
+  const next = (cart[id] || 0) + d;
+  if (next < 1) { removeItem(id); return; }
+  cart[id] = Math.min(999, next);
+  persist(); renderCart(); updateBadge();
+}
+function removeItem(id){
+  const n = nameOf(id);
+  delete cart[id]; delete checked[id];
+  order = order.filter(x => x !== id);
+  persist(); renderCart(); updateBadge();
+  toast(n + ' הוסר מהעגלה');
+}
+$('#clearCart').addEventListener('click', () => {
+  if (!allIds().length) return;
+  if (!confirm('לרוקן את כל העגלה?')) return;
+  cart = {}; checked = {}; order = [];
+  persist(); renderCart(); updateBadge();
+  toast('העגלה רוקנה');
+});
+
+function updateBadge(){
+  const n = allIds().length;
+  $('#cartBadge').textContent = n ? `(${n})` : '';
+  const badge = $('#cartBadge');
+  badge.classList.remove('pop'); void badge.offsetWidth; if (n) badge.classList.add('pop');
+  if (view === 'catalog') renderCatalog();
+}
+
+/* =========================================================
+   8. מצב קניות — ממוין לפי מזהה (סדר המעברים)
+   ========================================================= */
+function renderShop(){
+  const ids = allIds().sort((a,b) => a - b);   // המיון היחיד שקובע כאן
+  $('#shopEmpty').classList.toggle('hidden', ids.length > 0);
+  $('#tape').innerHTML = ids.map(id => `
+    <button class="shop-row w-full text-right py-3 dash flex items-center gap-3 ${checked[id] ? 'done' : ''}" data-id="${id}">
+      <span class="w-6 h-6 rounded-md border-2 flex items-center justify-center text-xs shrink-0"
+            style="border-color:${checked[id] ? 'var(--leaf)' : 'var(--line)'};background:${checked[id] ? 'var(--leaf)' : '#fff'};color:#fff">${checked[id] ? '✓' : ''}</span>
+      <span class="name flex-1 font-semibold text-base" style="opacity:${checked[id] ? .45 : 1}">${esc(nameOf(id))}</span>
+      <span class="num text-sm" style="color:var(--ink-soft);opacity:${checked[id] ? .45 : 1}">×${cart[id]}</span>
+      <span class="num text-sm w-20 text-left shrink-0" style="opacity:${checked[id] ? .45 : 1}">${lineTotalOf(id) === null ? '—' : formatMoney(lineTotalOf(id))}</span>
+    </button>`).join('');
+
+  const summary = cartSummary(ids);
+  $('#tapeTotal').classList.toggle('hidden', ids.length === 0);
+  $('#tapeTotalValue').textContent = formatMoney(summary.total);
+  $('#tapeCollectedValue').textContent = formatMoney(summary.collected);
+  $('#tapeTotalNote').textContent = totalNoteText(summary);
+
+  document.querySelectorAll('.shop-row').forEach(r => r.addEventListener('click', () => {
+    const id = r.dataset.id;
+    if (checked[id]) delete checked[id]; else checked[id] = true;
+    persist(); renderShop();
+  }));
+
+  const total = ids.length;
+  const done = ids.filter(id => checked[id]).length;
+  $('#progressBar').style.width = total ? (done / total * 100) + '%' : '0%';
+  $('#progressText').textContent = `${done}/${total}`;
+}
+$('#resetChecks').addEventListener('click', () => { checked = {}; persist(); renderShop(); toast('הסימונים אופסו'); });
+
+/* =========================================================
+   9. ייצוא לקובץ
+   ========================================================= */
+$('#exportBtn').addEventListener('click', () => {
+  const ids = allIds().sort((a,b) => a - b);
+  if (!ids.length) { toast('אין מה לייצא — העגלה ריקה'); return; }
+  const data = {
+    app: 'maslul-shopping-list',
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    items: ids.map(id => ({ id: Number(id), name: nameOf(id), qty: cart[id], ...(hasCustomPrice(id) ? { price: customPrices[id] } : {}) }))
+  };
+  const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const d = new Date();
+  const stamp = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  a.href = url; a.download = `shopping-list-${stamp}.json`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  toast(`הקובץ יוצא · ${ids.length} מוצרים`);
+});
+
+/* =========================================================
+   10. ייבוא ומיזוג
+   ========================================================= */
+let pendingConflicts = [];   // [{id,name,mine,theirs,choice}]
+let pendingAdds = [];        // [{id,name,qty}]
+
+$('#importBtn').addEventListener('click', () => $('#fileInput').click());
+$('#fileInput').addEventListener('change', e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => { handleImport(ev.target.result); $('#fileInput').value = ''; };
+  reader.onerror = () => { toast('לא הצלחנו לקרוא את הקובץ'); $('#fileInput').value = ''; };
+  reader.readAsText(file);
+});
+
+function handleImport(text){
+  let data;
+  try { data = JSON.parse(text); } catch(err){ toast('הקובץ אינו JSON תקין'); return; }
+  const items = Array.isArray(data) ? data : data.items;
+  if (!Array.isArray(items)) { toast('לא נמצאה רשימת מוצרים בקובץ'); return; }
+
+  const clean = items
+    .map(it => ({ id: Number(it.id), name: String(it.name || ''), qty: Math.max(1, Math.min(999, parseInt(it.qty,10) || 1)), price: it.price === undefined ? null : parsePrice(it.price) }))
+    .filter(it => Number.isFinite(it.id));
+  if (!clean.length) { toast('הקובץ ריק ממוצרים'); return; }
+
+  pendingConflicts = []; pendingAdds = [];
+  clean.forEach(it => {
+    if (!CATALOG.some(c => c.id === it.id) && it.name) extra[it.id] = it.name;  // מוצר שלא מוכר לנו — נשמר עם שמו
+    if (it.price !== null && !hasCustomPrice(it.id)) customPrices[it.id] = it.price;
+    const mine = cart[it.id];
+    if (mine === undefined) pendingAdds.push(it);
+    else if (mine !== it.qty) pendingConflicts.push({ id: it.id, name: nameOf(it.id), mine, theirs: it.qty, choice: 'keep' });
+  });
+
+  if (!pendingConflicts.length) { applyMerge(); return; }
+  renderConflicts();
+  openModal($('#mergeModal'));
+}
+
+function renderConflicts(){
+  $('#mergeSummary').textContent =
+    `${pendingAdds.length} מוצרים חדשים יתווספו אוטומטית · ${pendingConflicts.length} מוצרים עם כמות שונה מחכים להחלטה`;
+  $('#conflictList').innerHTML = pendingConflicts.map((c, i) => `
+    <div class="rounded-2xl border p-3" style="border-color:var(--line)">
+      <div class="flex items-baseline justify-between">
+        <span class="font-bold text-sm">${esc(c.name)}</span>
+        <span class="num text-xs" style="color:var(--ink-soft)">אצלי ${c.mine} · בקובץ ${c.theirs}</span>
+      </div>
+      <div class="mt-2 grid grid-cols-3 gap-1.5">
+        <button class="cf chip rounded-lg py-2 text-xs font-bold border" data-i="${i}" data-c="keep" style="border-color:var(--line)">
+          הכמות שלי<br><span class="num">${c.mine}</span></button>
+        <button class="cf chip rounded-lg py-2 text-xs font-bold border" data-i="${i}" data-c="incoming" style="border-color:var(--line)">
+          מהקובץ<br><span class="num">${c.theirs}</span></button>
+        <button class="cf chip rounded-lg py-2 text-xs font-bold border" data-i="${i}" data-c="sum" style="border-color:var(--line)">
+          חיבור<br><span class="num">${Math.min(999, c.mine + c.theirs)}</span></button>
+      </div>
+    </div>`).join('');
+
+  document.querySelectorAll('.cf').forEach(b => {
+    const c = pendingConflicts[+b.dataset.i];
+    const on = c.choice === b.dataset.c;
+    b.style.background = on ? 'var(--leaf)' : '#fff';
+    b.style.color = on ? '#fff' : 'var(--ink)';
+    b.style.borderColor = on ? 'var(--leaf)' : 'var(--line)';
+    b.addEventListener('click', () => { c.choice = b.dataset.c; renderConflicts(); });
+  });
+}
+
+document.querySelectorAll('.all-btn').forEach(b => b.addEventListener('click', () => {
+  pendingConflicts.forEach(c => c.choice = b.dataset.all);
+  renderConflicts();
+}));
+
+$('#mergeCancel').addEventListener('click', () => {
+  pendingConflicts = []; pendingAdds = [];
+  closeModal($('#mergeModal'));
+  toast('הייבוא בוטל. הרשימה לא השתנתה');
+});
+
+$('#mergeConfirm').addEventListener('click', applyMerge);
+
+function applyMerge(){
+  let added = 0, updated = 0;
+  pendingAdds.forEach(it => { cart[it.id] = it.qty; order.push(it.id); added++; });
+  pendingConflicts.forEach(c => {
+    if (c.choice === 'incoming') { cart[c.id] = c.theirs; updated++; }
+    else if (c.choice === 'sum') { cart[c.id] = Math.min(999, c.mine + c.theirs); updated++; }
+  });
+  const hadConflicts = pendingConflicts.length;
+  pendingConflicts = []; pendingAdds = [];
+  persist();
+  closeModal($('#mergeModal'));
+  renderCatalog(); renderCart(); updateBadge();
+  if (view === 'shop') renderShop();
+  toast(hadConflicts
+    ? `המיזוג הושלם · ${added} נוספו, ${updated} עודכנו`
+    : `המיזוג הושלם · ${added} מוצרים נוספו`);
+}
+
+const signatureModal = $('#signatureModal');
+const signatureLink = $('#signatureLink');
+const signatureImage = $('#signatureImage');
+const signatureTapCount = 5;
+const signatureTapWindowMs = 3000;
+const signatureBackdropGraceMs = 600;
+let titleTapTimes = [];
+let signatureOpenedAt = 0;
+let elementFocusedBeforeSignature = null;
+
+const isSignatureOpen = () => !signatureModal.classList.contains('hidden');
+
+function loadSignatureImage(){
+   if (signatureImage.hasAttribute('src')) return;
+   signatureLink.dataset.state = 'loading';
+   signatureImage.src = './nexa-studio.gif';
+}
+
+function openSignature(){
+   if (isSignatureOpen()) return;
+   elementFocusedBeforeSignature = document.activeElement;
+   signatureOpenedAt = Date.now();
+   loadSignatureImage();
+   openModal(signatureModal);
+   signatureLink.focus();
+}
+
+function closeSignature(){
+   closeModal(signatureModal);
+   if (elementFocusedBeforeSignature?.isConnected) elementFocusedBeforeSignature.focus({preventScroll:true});
+}
+
+signatureImage.addEventListener('load', () => { signatureLink.dataset.state = 'ready'; });
+signatureImage.addEventListener('error', () => {
+   signatureLink.dataset.state = 'error';
+   signatureImage.removeAttribute('src');
+});
+
+signatureModal.addEventListener('click', e => {
+   const isBackdropClick = e.target === signatureModal;
+   if (isBackdropClick && Date.now() - signatureOpenedAt >= signatureBackdropGraceMs) closeSignature();
+});
+
+$('#brandTitle').addEventListener('click', () => {
+   const now = Date.now();
+   titleTapTimes = titleTapTimes.filter(time => now - time <= signatureTapWindowMs).concat(now);
+   if (titleTapTimes.length < signatureTapCount) return;
+   titleTapTimes = [];
+   openSignature();
+});
+
+document.addEventListener('keydown', e => {
+   if (e.ctrlKey && e.shiftKey && e.code === 'KeyY') {
+      e.preventDefault();
+      openSignature();
+   } else if (e.key === 'Tab' && isSignatureOpen()) {
+      e.preventDefault();
+      signatureLink.focus();
+   }
+});
+
+/* =========================================================
+   11. הפעלה
+   ========================================================= */
+document.addEventListener('keydown', e => {
+   if (e.key === 'Escape' && isSignatureOpen()) { closeSignature(); return; }
+  if (e.key === 'Escape'){ closeModal($('#qtyModal')); closeModal($('#mergeModal')); closeModal($('#addItemModal')); }
+});
+$('#qtyInput').addEventListener('keydown', e => { if (e.key === 'Enter') $('#qtyConfirm').click(); });
+$('#qtyPrice').addEventListener('keydown', e => { if (e.key === 'Enter') $('#qtyConfirm').click(); });
+
+renderCatalog();
+updateBadge();
+setView('catalog');
+if (!store.available) toast('השמירה האוטומטית כבויה בדפדפן הזה — כדאי לייצא לקובץ');
+</script>
+</body>
+</html>
