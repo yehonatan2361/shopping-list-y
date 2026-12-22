@@ -1,0 +1,11 @@
+.env
+.env.*
+!.env.example
+claude.md
+CLAUDE.md
+PROJECT_MAP.md
+.claude/
+node_modules/
+dist/
+coverage/
+*.log
