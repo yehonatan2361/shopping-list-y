@@ -1,0 +1,154 @@
+name: pipeline
+
+on:
+   pull_request:
+      branches: [dev, main]
+   push:
+      branches: [dev, main]
+
+permissions:
+   contents: read
+
+concurrency:
+   group: pipeline-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+defaults:
+   run:
+      shell: bash
+
+jobs:
+   conventions:
+      if: github.event_name == 'pull_request'
+      runs-on: ubuntu-latest
+      steps:
+         - uses: actions/checkout@v4
+           with:
+              fetch-depth: 0
+              persist-credentials: false
+         - name: Branch name
+           if: github.base_ref == 'dev'
+           env:
+              HEAD_REF: ${{ github.head_ref }}
+           run: |
+              if ! [[ "$HEAD_REF" =~ ^(feat|fix|chore|refactor|docs|test|ci|perf|style|build|revert)/[a-z0-9]+(-[a-z0-9]+)*$ ]]; then
+                 echo "::error::Branch '$HEAD_REF' must be named <type>/<short-kebab-description>, for example fix/cart-total"
+                 exit 1
+              fi
+         - name: Conventional Commits
+           env:
+              BASE_SHA: ${{ github.event.pull_request.base.sha }}
+              HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+           run: |
+              subjects=$(git log --no-merges --format=%s "$BASE_SHA..$HEAD_SHA")
+              if [ -z "$subjects" ]; then
+                 exit 0
+              fi
+              invalid=$(printf '%s\n' "$subjects" | grep -vE '^(feat|fix|chore|refactor|docs|test|ci|perf|style|build|revert)(\([^)]+\))?!?: .+' || true)
+              if [ -n "$invalid" ]; then
+                 printf '%s\n' "$invalid" | sed 's/^/Not conventional: /'
+                 echo "::error::Every commit subject must look like type(scope)?: subject"
+                 exit 1
+              fi
+
+   checks:
+      runs-on: ubuntu-latest
+      steps:
+         - uses: actions/checkout@v4
+           with:
+              persist-credentials: false
+         - uses: actions/setup-node@v4
+           with:
+              node-version: lts/*
+         - name: App entry file exists
+           run: |
+              if [ ! -s index.html ]; then
+                 echo "::error::index.html is missing or empty"
+                 exit 1
+              fi
+         - name: Inline scripts parse and local references resolve
+           run: |
+              node <<'NODE'
+              const fs = require('node:fs');
+              const os = require('node:os');
+              const path = require('node:path');
+              const { execFileSync, spawnSync } = require('node:child_process');
+
+              const html = fs.readFileSync('index.html', 'utf8');
+              const scriptPattern = /<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi;
+              const scripts = [...html.matchAll(scriptPattern)].map(([, attributes, body]) => ({
+                 type: (attributes.match(/\btype\s*=\s*["']?([^"'\s>]+)/i)?.[1] ?? '').toLowerCase(),
+                 hasSource: /\ssrc\s*=/i.test(attributes),
+                 body,
+              }));
+              const javascriptTypes = ['', 'module', 'text/javascript', 'application/javascript'];
+              const inlineScripts = scripts.filter((script) => !script.hasSource && javascriptTypes.includes(script.type));
+              const temporaryFolder = fs.mkdtempSync(path.join(os.tmpdir(), 'inline-scripts-'));
+              const failures = [];
+
+              inlineScripts.forEach((script, index) => {
+                 const extension = script.type === 'module' ? 'mjs' : 'js';
+                 const scriptFile = path.join(temporaryFolder, `inline-script-${index + 1}.${extension}`);
+                 fs.writeFileSync(scriptFile, script.body);
+                 const result = spawnSync(process.execPath, ['--check', scriptFile], { stdio: 'inherit' });
+                 if (result.status !== 0) {
+                    failures.push(`Inline script ${index + 1} has a syntax error`);
+                 }
+              });
+
+              const markup = html
+                 .replace(scriptPattern, (match, attributes) => `<script${attributes}></script>`)
+                 .replace(/<!--[\s\S]*?-->/g, '');
+              const attributeReferences = [...markup.matchAll(/\s(?:src|href|poster)\s*=\s*(?:"([^"]*)"|'([^']*)')/gi)]
+                 .map((match) => match[1] ?? match[2]);
+              const styleReferences = [...markup.matchAll(/url\(\s*["']?([^"')]+)["']?\s*\)/gi)].map((match) => match[1]);
+              const scriptReferences = inlineScripts.flatMap((script) =>
+                 [...script.body.matchAll(/["'`](\.{1,2}\/[^"'`\s$]+)["'`]/g)].map((match) => match[1]),
+              );
+              const trackedFiles = new Set(execFileSync('git', ['ls-files', '-z'], { encoding: 'utf8' }).split('\0'));
+              const isExternal = (reference) => /^(?:[a-z][a-z0-9+.-]*:|\/\/|#|\?)/i.test(reference);
+              const localReferences = [...new Set([...attributeReferences, ...styleReferences, ...scriptReferences])]
+                 .map((reference) => reference.trim())
+                 .filter((reference) => reference !== '' && !isExternal(reference));
+
+              localReferences.forEach((reference) => {
+                 const relativePath = decodeURIComponent(reference.split(/[?#]/)[0]).replace(/^\//, '');
+                 const filePath = path.posix.normalize(relativePath || 'index.html');
+                 if (filePath !== './' && !trackedFiles.has(filePath)) {
+                    failures.push(`index.html points to '${reference}', which is not a tracked file`);
+                 }
+              });
+
+              console.log(`Inline scripts checked: ${inlineScripts.length}`);
+              console.log(`Local references checked: ${localReferences.join(', ') || 'none'}`);
+              failures.forEach((failure) => console.log(`::error::${failure}`));
+              process.exit(failures.length > 0 ? 1 : 0);
+              NODE
+         - name: No local or environment files tracked
+           run: |
+              forbidden=$(git ls-files | grep -E '(^|/)(\.claude/|\.env($|\.))' | grep -vE '(^|/)\.env\.example$' || true)
+              if [ -n "$forbidden" ]; then
+                 printf '%s\n' "$forbidden" | sed 's/^/Must not be tracked: /'
+                 echo "::error::.env and .claude paths must stay out of the repository"
+                 exit 1
+              fi
+         - name: Secret patterns
+           run: |
+              status=0
+              git grep -IlE \
+                 -e '-----BEGIN [A-Z ]*PRIVATE KEY-----' \
+                 -e 'AKIA[0-9A-Z]{16}' \
+                 -e 'gh[pousr]_[A-Za-z0-9]{36}' \
+                 -e 'github_pat_[A-Za-z0-9_]{50}' \
+                 -e 'AIza[0-9A-Za-z_-]{35}' \
+                 -e 'xox[baprs]-[0-9A-Za-z-]{20}' \
+                 -e 'sk-(ant-|proj-)[A-Za-z0-9_-]{32}' \
+                 -e 'sk_live_[0-9A-Za-z]{24}' || status=$?
+              if [ "$status" -eq 0 ]; then
+                 echo "::error::Possible secret found in the files listed above"
+                 exit 1
+              fi
+              if [ "$status" -ne 1 ]; then
+                 echo "::error::The secret scan could not run"
+                 exit "$status"
+              fi
