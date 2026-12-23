@@ -2,6 +2,7 @@
 
 - `index.html`: markup, Tailwind CDN styles and the main app logic (vanilla JS).
   - Views: `#view-catalog`, `#view-mylist`, `#view-note`, `#view-cart`, `#view-shop`.
+  - Studio credit: `#creditLink` at the end of `<main>`, shown in all views.
   - Modals: `#qtyModal`, `#addItemModal`, `#categoryOrderModal`, `#mergeModal`, `#noteResolveModal`.
   - Storage keys: `maslul.*`; `maslul.schema` = 2. Older data is converted by `migrateLegacyStorage`.
 - `catalog-data.js`: `window.MASLUL_CATALOG` with categories, products keyed by barcode, and the map from old product ids.

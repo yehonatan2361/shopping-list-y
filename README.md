@@ -11,6 +11,7 @@ A Hebrew shopping list for the browser, ordered by the store's aisles. It is a s
 - **Excel and scanning**: download my list as an Excel file, upload it back, or scan a photo of a printed list. Scanning loads Tesseract.js from a CDN and needs an internet connection.
 - **Cart and shopping mode**: marking a product as collected takes it out of the cart. Tapping it again returns it.
 - **Prices and totals**: reference prices come from the official price file of **Osher Ad, Bnei Brak (HaKishon 11, store 011)**, dated 22.09.2026. Manual prices take precedence.
+- **Studio credit**: every view ends with a "NEXA .STUDIO" link.
 - **Sharing**: send the list as a link or through WhatsApp, or export and import a JSON file and merge it.
 
 Data is saved in `localStorage`. Lists saved by the previous version are converted to barcode keys on first load. The previous custom order of products inside a category is not carried over.
